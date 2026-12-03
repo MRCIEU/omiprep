@@ -16,13 +16,18 @@ olink_file <- system.file("extdata", "olink_v1_example.txt", package="omiprep")
 dat <- read_olink(olink_file, 
                   return_Omiprep = FALSE )
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/RtmptAyfi7/duckdb
+#> ℹ /tmp/RtmpQ6f8or/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
 #> ℹ Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).
 #> ℹ Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).
 #> ℹ See ?duckdb_storage for details and alternatives.
+#> read_olink column placement:
+#>   features:              UniProt, Assay
+#>   samples:               (none)
+#>   both (run constant):   MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization
+#>   measurement_metadata:  Index
 ```
 
 ## Quick look to identify the types of data imported
@@ -34,8 +39,8 @@ inspect prior to creating the `Omiprep` object.
 ``` r
 
 names(dat)
-#> [1] "data"             "samples"          "features"         "controls"        
-#> [5] "control_metadata"
+#> [1] "data"                 "samples"              "features"            
+#> [4] "controls"             "control_metadata"     "measurement_metadata"
 ```
 
 ## Create Omiprep object
@@ -66,12 +71,12 @@ summary(mydata)
 #> Feature Summary Layers: none
 #> 
 #> Sample Annotation (metadata):
-#>   Columns: 4
-#>   Names  : sample_id, qc_n_warnings, qc_any_warning, PlateID
+#>   Columns: 9
+#>   Names  : sample_id, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, qc_n_warnings, qc_any_warning
 #> 
 #> Feature Annotation (metadata):
-#>   Columns: 8
-#>   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, LOD, Normalization
+#>   Columns: 9
+#>   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization
 #> 
 #> Exclusion Codes Summary:
 #> 
@@ -116,17 +121,17 @@ mydata <- mydata |>
 #> 
 #> ── Starting Omics QC Process ───────────────────────────────────────────────────
 #> ℹ Validating input parameters
-#> ✔ Validating input parameters [9ms]
+#> ✔ Validating input parameters [7ms]
 #> 
 #> ℹ Sample & Feature Summary Statistics for raw data
 #> ℹ Number of informative PCs (Scree acceleration factor): 17
-#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [519ms]
+#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [430ms]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
-#> ✔ Copying input data to new 'qc' data layer [39ms]
+#> ✔ Copying input data to new 'qc' data layer [29ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
-#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [19ms]
+#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [20ms]
 #> 
 #> ℹ Assessing for extreme feature missingness >=80% - excluding 0 feature(s)
 #> ✔ Assessing for extreme feature missingness >=80% - excluding 0 feature(s) [16m…
@@ -141,7 +146,7 @@ mydata <- mydata |>
 #> ✔ Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…
 #> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [18ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [13ms]
 #> 
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> ℹ Number of informative PCs (Scree acceleration factor): 17
@@ -155,19 +160,19 @@ mydata <- mydata |>
 #> ℹ Creating final QC dataset...
 #>                         step seconds   pct
 #>                   validation    0.00   0.0
-#>                summarise_raw    0.51  25.6
+#>                summarise_raw    0.42  22.6
 #>                   copy_layer    0.00   0.0
 #>   extreme_sample_missingness    0.00   0.0
 #>  extreme_feature_missingness    0.00   0.0
 #>           sample_missingness    0.00   0.0
-#>          total_sum_abundance    0.00   0.0
-#>                summarise_pca    0.88  44.1
-#>              summarise_final    0.41  20.5
-#>                        total    2.00 100.2
-#> ✔ Creating final QC dataset... [439ms]
+#>          total_sum_abundance    0.01   0.5
+#>                summarise_pca    0.50  26.9
+#>              summarise_final    0.75  40.4
+#>                        total    1.86 100.1
+#> ✔ Creating final QC dataset... [778ms]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [17ms]
+#> ✔ 'Omics QC Process Completed [13ms]
 ```
 
 ## Quick summary of the Omiprep object following QC
@@ -186,12 +191,12 @@ summary(mydata)
 #> Feature Summary Layers: input, qc
 #> 
 #> Sample Annotation (metadata):
-#>   Columns: 6
-#>   Names  : sample_id, qc_n_warnings, qc_any_warning, PlateID, reason_excluded, excluded
+#>   Columns: 11
+#>   Names  : sample_id, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, qc_n_warnings, qc_any_warning, reason_excluded, excluded
 #> 
 #> Feature Annotation (metadata):
-#>   Columns: 10
-#>   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, LOD, Normalization, reason_excluded, excluded
+#>   Columns: 11
+#>   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, reason_excluded, excluded
 #> 
 #> Exclusion Codes Summary:
 #> 

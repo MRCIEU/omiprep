@@ -130,7 +130,7 @@ mydata <- mydata |> quality_control(source_layer               = "batch_normalis
 #> 
 #> ── Starting Omics QC Process ───────────────────────────────────────────────────
 #> ℹ Validating input parameters
-#> ✔ Validating input parameters [8ms]
+#> ✔ Validating input parameters [7ms]
 #> 
 #> ℹ Excluding 0 features from sample summary analysis but keeping in output data
 #> ✔ Excluding 39 features from sample summary analysis but keeping in output data…
@@ -140,13 +140,13 @@ mydata <- mydata |> quality_control(source_layer               = "batch_normalis
 #> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [1.4s]
 #> 
 #> ℹ Copying batch_normalised data to new 'qc' data layer
-#> ✔ Copying batch_normalised data to new 'qc' data layer [20ms]
+#> ✔ Copying batch_normalised data to new 'qc' data layer [15ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
-#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [22ms]
+#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [17ms]
 #> 
 #> ℹ Assessing for extreme feature missingness >=80% - excluding 0 feature(s)
-#> ✔ Assessing for extreme feature missingness >=80% - excluding 4 feature(s) [19m…
+#> ✔ Assessing for extreme feature missingness >=80% - excluding 4 feature(s) [17m…
 #> 
 #> ℹ Assessing for sample missingness at specified level of >=20% - excluding 0 sa…
 #> ✔ Assessing for sample missingness at specified level of >=20% - excluding 1 sa…
@@ -158,7 +158,7 @@ mydata <- mydata |> quality_control(source_layer               = "batch_normalis
 #> ✔ Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…
 #> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [22ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [13ms]
 #> 
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
@@ -174,19 +174,19 @@ mydata <- mydata |> quality_control(source_layer               = "batch_normalis
 #> ℹ Creating final QC dataset...
 #>                         step seconds   pct
 #>                   validation    0.00   0.0
-#>                summarise_raw    1.43  37.1
+#>                summarise_raw    1.38  36.7
 #>                   copy_layer    0.00   0.0
 #>   extreme_sample_missingness    0.00   0.0
 #>  extreme_feature_missingness    0.00   0.0
 #>           sample_missingness    0.00   0.0
 #>          total_sum_abundance    0.01   0.3
-#>                summarise_pca    1.14  29.5
-#>              summarise_final    1.04  27.0
-#>                        total    3.86 100.1
+#>                summarise_pca    1.11  29.5
+#>              summarise_final    1.09  29.0
+#>                        total    3.77 100.1
 #> ✔ Creating final QC dataset... [1.1s]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [28ms]
+#> ✔ 'Omics QC Process Completed [19ms]
 ```
 
 ### QC data

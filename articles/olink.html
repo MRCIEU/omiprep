@@ -110,13 +110,18 @@ list object.</p>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_olink.html">read_olink</a></span><span class="op">(</span><span class="va">olink_file</span>, </span>
 <span>                  return_Omiprep <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span>
 <span><span class="co">#&gt; duckdb keeps downloaded extensions and secrets in a temporary directory:</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> /tmp/RtmptAyfi7/duckdb</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> /tmp/RtmpQ6f8or/duckdb</span></span>
 <span><span class="co">#&gt; This is removed when the R session ends.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Extensions are re-downloaded each session.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Secrets are lost.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> See ?duckdb_storage for details and alternatives.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> See ?duckdb_storage for details and alternatives.</span></span>
+<span><span class="co">#&gt; read_olink column placement:</span></span>
+<span><span class="co">#&gt;   features:              UniProt, Assay</span></span>
+<span><span class="co">#&gt;   samples:               (none)</span></span>
+<span><span class="co">#&gt;   both (run constant):   MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization</span></span>
+<span><span class="co">#&gt;   measurement_metadata:  Index</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-look-to-identify-the-types-of-data-imported">Quick look to identify the types of data imported<a class="anchor" aria-label="anchor" href="#quick-look-to-identify-the-types-of-data-imported"></a>
@@ -126,8 +131,8 @@ object first, as it will often have additional information that you may
 wish to inspect prior to creating the <code>Omiprep</code> object.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "data"             "samples"          "features"         "controls"        </span></span>
-<span><span class="co">#&gt; [5] "control_metadata"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "data"                 "samples"              "features"            </span></span>
+<span><span class="co">#&gt; [4] "controls"             "control_metadata"     "measurement_metadata"</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="create-omiprep-object">Create Omiprep object<a class="anchor" aria-label="anchor" href="#create-omiprep-object"></a>
@@ -155,12 +160,12 @@ the <code>Omiprep</code> class object.</p>
 <span><span class="co">#&gt; Feature Summary Layers: none</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Sample Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 4</span></span>
-<span><span class="co">#&gt;   Names  : sample_id, qc_n_warnings, qc_any_warning, PlateID</span></span>
+<span><span class="co">#&gt;   Columns: 9</span></span>
+<span><span class="co">#&gt;   Names  : sample_id, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, qc_n_warnings, qc_any_warning</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Feature Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 8</span></span>
-<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, LOD, Normalization</span></span>
+<span><span class="co">#&gt;   Columns: 9</span></span>
+<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Exclusion Codes Summary:</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -204,17 +209,17 @@ function.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting Omics QC Process</span> <span style="color: #00BBBB;">───────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Validating input parameters</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Validating input parameters <span style="color: #B2B2B2;">[9ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Validating input parameters <span style="color: #B2B2B2;">[7ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 17</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data<span style="color: #00BB00;">✔</span> Sample &amp; Feature Summary Statistics for raw data <span style="color: #B2B2B2;">[519ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data<span style="color: #00BB00;">✔</span> Sample &amp; Feature Summary Statistics for raw data <span style="color: #B2B2B2;">[430ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Copying input data to new 'qc' data layer</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Copying input data to new 'qc' data layer <span style="color: #B2B2B2;">[39ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Copying input data to new 'qc' data layer <span style="color: #B2B2B2;">[29ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s) <span style="color: #B2B2B2;">[19ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s) <span style="color: #B2B2B2;">[20ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for extreme feature missingness &gt;=80% - excluding 0 feature(s)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme feature missingness &gt;=80% - excluding 0 feature(s) <span style="color: #B2B2B2;">[16m</span>…</span></span>
@@ -229,7 +234,7 @@ function.</p>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Running sample data PCA outlier analysis at +/- 5 Sdev</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Running sample data PCA outlier analysis at +/- 5 Sdev <span style="color: #B2B2B2;">[18ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Running sample data PCA outlier analysis at +/- 5 Sdev <span style="color: #B2B2B2;">[13ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 17</span></span>
@@ -243,19 +248,19 @@ function.</p>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...</span></span>
 <span><span class="co">#&gt;                         step seconds   pct</span></span>
 <span><span class="co">#&gt;                   validation    0.00   0.0</span></span>
-<span><span class="co">#&gt;                summarise_raw    0.51  25.6</span></span>
+<span><span class="co">#&gt;                summarise_raw    0.42  22.6</span></span>
 <span><span class="co">#&gt;                   copy_layer    0.00   0.0</span></span>
 <span><span class="co">#&gt;   extreme_sample_missingness    0.00   0.0</span></span>
 <span><span class="co">#&gt;  extreme_feature_missingness    0.00   0.0</span></span>
 <span><span class="co">#&gt;           sample_missingness    0.00   0.0</span></span>
-<span><span class="co">#&gt;          total_sum_abundance    0.00   0.0</span></span>
-<span><span class="co">#&gt;                summarise_pca    0.88  44.1</span></span>
-<span><span class="co">#&gt;              summarise_final    0.41  20.5</span></span>
-<span><span class="co">#&gt;                        total    2.00 100.2</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating final QC dataset... <span style="color: #B2B2B2;">[439ms]</span></span></span>
+<span><span class="co">#&gt;          total_sum_abundance    0.01   0.5</span></span>
+<span><span class="co">#&gt;                summarise_pca    0.50  26.9</span></span>
+<span><span class="co">#&gt;              summarise_final    0.75  40.4</span></span>
+<span><span class="co">#&gt;                        total    1.86 100.1</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating final QC dataset... <span style="color: #B2B2B2;">[778ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 'Omics QC Process Completed</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 'Omics QC Process Completed <span style="color: #B2B2B2;">[17ms]</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 'Omics QC Process Completed <span style="color: #B2B2B2;">[13ms]</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-summary-of-the-omiprep-object-following-qc">Quick summary of the Omiprep object following QC<a class="anchor" aria-label="anchor" href="#quick-summary-of-the-omiprep-object-following-qc"></a>
@@ -273,12 +278,12 @@ function.</p>
 <span><span class="co">#&gt; Feature Summary Layers: input, qc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Sample Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 6</span></span>
-<span><span class="co">#&gt;   Names  : sample_id, qc_n_warnings, qc_any_warning, PlateID, reason_excluded, excluded</span></span>
+<span><span class="co">#&gt;   Columns: 11</span></span>
+<span><span class="co">#&gt;   Names  : sample_id, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, qc_n_warnings, qc_any_warning, reason_excluded, excluded</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Feature Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 10</span></span>
-<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, LOD, Normalization, reason_excluded, excluded</span></span>
+<span><span class="co">#&gt;   Columns: 11</span></span>
+<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, reason_excluded, excluded</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Exclusion Codes Summary:</span></span>
 <span><span class="co">#&gt; </span></span>
