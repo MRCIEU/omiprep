@@ -67,3 +67,17 @@ mixed metabolomics and proteomics platforms.
 
 - [`run_metaboprep1()`](https://mrcieu.github.io/omiprep/reference/run_metaboprep1.md)
   preserves the original metaboprep workflow.
+
+### Update log
+
+Dated changes made since the 0.9.0 release.
+
+- 2026-12-03:
+  [`read_olink()`](https://mrcieu.github.io/omiprep/reference/read_olink.md)
+  now reads Olink Explore HT (parquet) exports. Columns are placed in
+  the sample or feature tables by how they vary, with true sample x
+  assay columns returned as `measurement_metadata`. `SampleQC` and
+  `AssayQC` flags are summarised, and all non-`SAMPLE` types are treated
+  as controls (with plate-tagged IDs when repeated across plates).
+  Duplicated sample x assay pairs now raise an error. New arguments:
+  `value_col`, `keep_internal_controls`, `verbose`.

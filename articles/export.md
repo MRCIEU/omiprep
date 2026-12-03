@@ -43,7 +43,7 @@ mydata         <- suppressWarnings( quality_control(mydata, cores = 1) )
 #> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [1.5s]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
-#> ✔ Copying input data to new 'qc' data layer [39ms]
+#> ✔ Copying input data to new 'qc' data layer [36ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
 #> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [18ms]
@@ -61,7 +61,7 @@ mydata         <- suppressWarnings( quality_control(mydata, cores = 1) )
 #> ✔ Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…
 #> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [15ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [14ms]
 #> 
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
@@ -75,21 +75,21 @@ mydata         <- suppressWarnings( quality_control(mydata, cores = 1) )
 #> ℹ Creating final QC dataset...── Step timings ──
 #> ℹ Creating final QC dataset...
 #> ℹ Creating final QC dataset...
-#>                         step seconds  pct
-#>                   validation    0.00  0.0
-#>                summarise_raw    1.53 32.8
-#>                   copy_layer    0.00  0.0
-#>   extreme_sample_missingness    0.00  0.0
-#>  extreme_feature_missingness    0.00  0.0
-#>           sample_missingness    0.00  0.0
-#>          total_sum_abundance    0.02  0.4
-#>                summarise_pca    1.64 35.2
-#>              summarise_final    1.28 27.4
-#>                        total    4.66 99.9
+#>                         step seconds   pct
+#>                   validation    0.00   0.0
+#>                summarise_raw    1.54  32.9
+#>                   copy_layer    0.00   0.0
+#>   extreme_sample_missingness    0.00   0.0
+#>  extreme_feature_missingness    0.00   0.0
+#>           sample_missingness    0.00   0.0
+#>          total_sum_abundance    0.01   0.2
+#>                summarise_pca    1.65  35.2
+#>              summarise_final    1.28  27.3
+#>                        total    4.69 100.1
 #> ✔ Creating final QC dataset... [1.3s]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [21ms]
+#> ✔ 'Omics QC Process Completed [19ms]
 ```
 
 ## Export Omiprep
@@ -106,7 +106,7 @@ output_dir <- file.path(tempdir(), "output")
 # run export
 export(mydata, directory = output_dir, format = "omiprep")
 #> Exporting in omiprep format to: 
-#>      /tmp/RtmptuFbo3/output
+#>      /tmp/RtmpaHtmB1/output
 
 # view output directory files
 files <- list.files(output_dir, full.names = TRUE, recursive = TRUE)
@@ -141,7 +141,7 @@ output_dir <- file.path(tempdir(), "output")
 
 # run export
 export(mydata, directory = output_dir, format = "comets")
-#> Exporting data layer `qc` in comets format to /tmp/RtmptuFbo3/output/omiprep_comets_export_2026_12_03.xlsx
+#> Exporting data layer `qc` in comets format to /tmp/RtmpaHtmB1/output/omiprep_comets_export_2026_12_03.xlsx
 #> Export complete.
 
 # view output directory files
@@ -167,8 +167,8 @@ output_dir <- file.path(tempdir(), "output")
 
 # run export
 export(mydata, directory = output_dir, format = "metaboanalyst")
-#> Exporting in export_metaboanalyst format to /tmp/RtmptuFbo3/output
-#> Exporting data layer `qc` in metaboanalyst format to /tmp/RtmptuFbo3/output/omiprep_metaboanalyst_export_2026_12_03.csv
+#> Exporting in export_metaboanalyst format to /tmp/RtmpaHtmB1/output
+#> Exporting data layer `qc` in metaboanalyst format to /tmp/RtmpaHtmB1/output/omiprep_metaboanalyst_export_2026_12_03.csv
 
 # view output directory files
 files <- list.files(output_dir, full.names = TRUE, recursive = TRUE)

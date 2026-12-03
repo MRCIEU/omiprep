@@ -100,21 +100,21 @@ mydata <- mydata |>
 #> ℹ Creating final QC dataset...── Step timings ──
 #> ℹ Creating final QC dataset...
 #> ℹ Creating final QC dataset...
-#>                         step seconds   pct
-#>                   validation    0.00   0.0
-#>                summarise_raw    1.30  32.8
-#>                   copy_layer    0.00   0.0
-#>   extreme_sample_missingness    0.00   0.0
-#>  extreme_feature_missingness    0.00   0.0
-#>           sample_missingness    0.00   0.0
-#>          total_sum_abundance    0.01   0.3
-#>                summarise_pca    1.46  36.8
-#>              summarise_final    1.01  25.5
-#>                        total    3.97 100.1
-#> ✔ Creating final QC dataset... [1s]
+#>                         step seconds  pct
+#>                   validation    0.00  0.0
+#>                summarise_raw    1.33 33.1
+#>                   copy_layer    0.00  0.0
+#>   extreme_sample_missingness    0.00  0.0
+#>  extreme_feature_missingness    0.00  0.0
+#>           sample_missingness    0.00  0.0
+#>          total_sum_abundance    0.01  0.2
+#>                summarise_pca    1.47 36.6
+#>              summarise_final    1.01 25.2
+#>                        total    4.01 99.9
+#> ✔ Creating final QC dataset... [1.1s]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [13ms]
+#> ✔ 'Omics QC Process Completed [14ms]
 ```
 
 ### View a summary of the Omiprep object
