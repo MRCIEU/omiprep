@@ -22,7 +22,11 @@ read_olink(
 
 - filepath:
 
-  A string specifying the path to the Olink NPX file.
+  A string specifying the path to the Olink NPX file, or a data frame of
+  Olink long-format data already in memory (e.g. from
+  \`OlinkAnalyze::read_NPX()\`, \`OlinkAnalyze::clean_npx()\` or
+  \`OlinkAnalyze::olink_lod()\`), which is then processed in the same
+  way.
 
 - return_Omiprep:
 

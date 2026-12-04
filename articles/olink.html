@@ -94,65 +94,297 @@
 
     
     
+<p>This vignette walks through an Olink Explore HT export: importing it,
+checking the limit of detection (LOD), and running omiprep’s quality
+control. The example file is synthetic, generated to look like a real
+Explore HT export: 100 samples and 150 assays on 5 plates, with sample,
+negative and plate controls, Olink’s internal control assays and QC
+flags, and a few planted problems for the QC to find.</p>
 <div class="section level2">
 <h2 id="import-olink-data">Import Olink data<a class="anchor" aria-label="anchor" href="#import-olink-data"></a>
 </h2>
-<p>Read in the Olink data using the <code>read_olink</code> function.
-Here we will read in the example data provided with the package, as a
-list object.</p>
+<p><code><a href="../reference/read_olink.html">read_olink()</a></code> reads the file with Olink’s own
+<code><a href="https://rdrr.io/pkg/OlinkAnalyze/man/read_npx.html" class="external-link">OlinkAnalyze::read_NPX()</a></code>, so any format that function
+supports (<code>.parquet</code>, <code>.csv</code>, <code>.txt</code>,
+<code>.xlsx</code>, <code>.zip</code>) can be used.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mrcieu.github.io/omiprep/">omiprep</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># example file</span></span>
-<span><span class="va">olink_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"olink_v1_example.txt"</span>, package<span class="op">=</span><span class="st">"omiprep"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># import</span></span>
-<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_olink.html">read_olink</a></span><span class="op">(</span><span class="va">olink_file</span>, </span>
-<span>                  return_Omiprep <span class="op">=</span> <span class="cn">FALSE</span> <span class="op">)</span></span>
+<span><span class="va">olink_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"olink_v2_example.txt"</span>, package <span class="op">=</span> <span class="st">"omiprep"</span><span class="op">)</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_olink.html">read_olink</a></span><span class="op">(</span><span class="va">olink_file</span>,</span>
+<span>                  return_Omiprep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span>  More than one column names in `df` was associated with certain key. One was</span></span>
+<span><span class="co">#&gt;   selected based on an ordered list:</span></span>
+<span><span class="co">#&gt; * <span style="color: #0000BB;">"quant"</span>: <span style="color: #0000BB;">"NPX"</span> was selected. Options were <span style="color: #0000BB;">"NPX"</span> or <span style="color: #0000BB;">"PCNormalizedNPX"</span>.</span></span>
+<span><span class="co">#&gt; Please use `preferred_names` to select a different column name.</span></span>
 <span><span class="co">#&gt; duckdb keeps downloaded extensions and secrets in a temporary directory:</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> /tmp/RtmpDQG8iD/duckdb</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> /tmp/Rtmpo6IK2A/duckdb</span></span>
 <span><span class="co">#&gt; This is removed when the R session ends.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Extensions are re-downloaded each session.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> Secrets are lost.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Run duckdb(shared_home = TRUE) (or create ~/.duckdb) to keep them (suitable for most users).</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Run duckdb(shared_home = FALSE) to accept the temporary directory (and silence this message).</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> See ?duckdb_storage for details and alternatives.</span></span>
+<span><span class="co">#&gt; Warning: <span style="color: #0000BB;">"OID90011"</span> and <span style="color: #0000BB;">"OID90116"</span> have <span style="color: #0000BB;">"NPX"</span> = NA for all samples.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider running `clean_npx()` next!</span></span>
+<span><span class="co">#&gt; Warning: Duplicate SampleIDs detected: <span style="color: #0000BB;">"PC1"</span>, <span style="color: #0000BB;">"PC2"</span>, <span style="color: #0000BB;">"PC3"</span>, <span style="color: #0000BB;">"PC4"</span>, <span style="color: #0000BB;">"PC5"</span>, <span style="color: #0000BB;">"SC1"</span>, <span style="color: #0000BB;">"SC2"</span>,</span></span>
+<span><span class="co">#&gt; and <span style="color: #0000BB;">"SC3"</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider running `clean_npx()` next!</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">3</span> assays exhibited assay QC warnings in column `AssayQC` of the dataset:</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">"OID90027"</span>, <span style="color: #0000BB;">"OID90081"</span>, and <span style="color: #0000BB;">"OID90098"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider running `clean_npx()` next!</span></span>
 <span><span class="co">#&gt; read_olink column placement:</span></span>
-<span><span class="co">#&gt;   features:              UniProt, Assay</span></span>
-<span><span class="co">#&gt;   samples:               (none)</span></span>
-<span><span class="co">#&gt;   both (run constant):   MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization</span></span>
-<span><span class="co">#&gt;   measurement_metadata:  Index</span></span></code></pre></div>
+<span><span class="co">#&gt;   features:              UniProt, Assay, Block, Normalization, InterCV, SampleBlockQCWarn, SampleBlockQCFail, AssayQCWarn, AssayQC</span></span>
+<span><span class="co">#&gt;   samples:               WellID, PlateID, OSICategory, OSISummary, OSITimeToCentrifugation, OSIPreparationTemperature, IndexPlate</span></span>
+<span><span class="co">#&gt;   both (run constant):   SampleType, DataAnalysisRefID, AssayType, Panel, SoftwareVersion, SoftwareName, PanelDataArchiveVersion, PreProcessingVersion, PreProcessingSoftware, InstrumentType, BlockQCFail, RunID, ExperimentName, RunIdentifier, InstrumentID, LibraryNumber, SampleIndexVersion, Reads, Included, PreProcessingRunTimestamp, AssayCategory, AssaySystematicEffect, BlockSystematicEffect, Log2CountFrac, MedianLog2CountFrac, ExtNormCountMedian, MedianExtNormCountMedian</span></span>
+<span><span class="co">#&gt;   measurement_metadata:  Count, ExtNPX, PCNormalizedNPX, IntraCV, RunUnitID, MatchedCounts, NoQCExtValue, NoQCPCNormalizedValue, NoQCIntensityNormalizedValue</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="quick-look-to-identify-the-types-of-data-imported">Quick look to identify the types of data imported<a class="anchor" aria-label="anchor" href="#quick-look-to-identify-the-types-of-data-imported"></a>
+<h2 id="a-quick-look-to-identify-the-types-of-data-imported">A quick look to identify the types of data imported<a class="anchor" aria-label="anchor" href="#a-quick-look-to-identify-the-types-of-data-imported"></a>
 </h2>
 <p>Note that we would advocate that you read in olink data as a list
 object first, as it will often have additional information that you may
-wish to inspect prior to creating the <code>Omiprep</code> object.</p>
+wish to inspect prior to creating the Omiprep object.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "data"                 "samples"              "features"            </span></span>
 <span><span class="co">#&gt; [4] "controls"             "control_metadata"     "measurement_metadata"</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="create-omiprep-object">Create Omiprep object<a class="anchor" aria-label="anchor" href="#create-omiprep-object"></a>
-</h2>
-<p>Once imported, we pass the data to the Omiprep() function to build
-the <code>Omiprep</code> class object.</p>
+<div class="section level3">
+<h3 id="dimensions-of-the-imported-data">Dimensions of the imported data<a class="anchor" aria-label="anchor" href="#dimensions-of-the-imported-data"></a>
+</h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mydata</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_omiprep.html">Omiprep</a></span><span class="op">(</span>data      <span class="op">=</span> <span class="va">dat</span><span class="op">$</span><span class="va">data</span>, </span>
-<span>                  features  <span class="op">=</span> <span class="va">dat</span><span class="op">$</span><span class="va">features</span>, </span>
-<span>                  samples   <span class="op">=</span> <span class="va">dat</span><span class="op">$</span><span class="va">samples</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 100 150</span></span></code></pre></div>
+<p>Olink exports are long (one row per sample and assay), and many
+columns describe either the assay, the sample, or one measurement.
+<code><a href="../reference/read_olink.html">read_olink()</a></code> checks how each column varies and reports
+where it put it:</p>
+<ul>
+<li>
+<strong>features</strong>: one row per assay
+(e.g. <code>UniProt</code>, <code>Block</code>, <code>AssayQC</code>,
+<code>Normalization</code>).</li>
+<li>
+<strong>samples</strong>: one row per sample
+(e.g. <code>PlateID</code>, <code>WellID</code>), plus run-level columns
+that are the same throughout.</li>
+<li>
+<strong>measurement_metadata</strong>: values that differ for every
+sample and assay (e.g. <code>Count</code>, <code>ExtNPX</code>),
+returned in the list but not stored in the <code>Omiprep</code>
+object.</li>
+</ul>
+<p>It also:</p>
+<ul>
+<li>keeps the matrix to real samples
+(<code>SampleType == "SAMPLE"</code>) and returns the sample, negative
+and plate controls separately in <code>dat$controls</code>, naming
+repeated controls by plate (e.g. <code>SC1_plate1</code>);</li>
+<li>drops Olink’s internal control assays from the matrix (keep them
+with <code>keep_internal_controls = TRUE</code>);</li>
+<li>summarises Olink’s QC flags, e.g. <code>SampleQC_n_fail</code> per
+sample and <code>AssayQC_n_warn</code> per assay.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="the-controls-samples-are-exported-to-the-list-object">The controls samples are exported to the list object<a class="anchor" aria-label="anchor" href="#the-controls-samples-are-exported-to-the-list-object"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">controls</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             OID90001 OID90002 OID90003</span></span>
+<span><span class="co">#&gt; NC01_plate1  -3.0611  -5.8557  -0.3897</span></span>
+<span><span class="co">#&gt; NC02_plate1  -3.0153  -6.0506  -0.5278</span></span>
+<span><span class="co">#&gt; SC1_plate1   -0.1613  -0.0017  -0.1281</span></span>
+<span><span class="co">#&gt; SC2_plate1   -0.1312   0.0072  -0.2202</span></span>
+<span><span class="co">#&gt; SC3_plate1    0.1923   0.1678  -0.1235</span></span>
+<span><span class="co">#&gt; PC1_plate1   -0.1169  -0.4653  -0.0276</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="olink-does-report-qc-flags-for-samples">Olink does report QC flags for samples<a class="anchor" aria-label="anchor" href="#olink-does-report-qc-flags-for-samples"></a>
+</h3>
+<p>Here for example the sample QC can be found in the samples
+<code>SampleQC_n_fail</code> column: two samples failed Olink’s sample
+QC in one block, so each has 19 assays (that block’s assays) with a
+failing QC call, and no NPX values for them.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dat</span><span class="op">$</span><span class="va">samples</span><span class="op">[</span><span class="va">dat</span><span class="op">$</span><span class="va">samples</span><span class="op">$</span><span class="va">SampleQC_n_fail</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample_id"</span>, <span class="st">"PlateID"</span>, <span class="st">"SampleQC_n_fail"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;      sample_id  PlateID SampleQC_n_fail</span></span>
+<span><span class="co">#&gt; S009      S009 Plate_02              19</span></span>
+<span><span class="co">#&gt; S076      S076 Plate_04              19</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="olink-does-report-qc-flags-for-features">Olink does report QC flags for features<a class="anchor" aria-label="anchor" href="#olink-does-report-qc-flags-for-features"></a>
+</h3>
+<p>Here for example the feature QC is hidden in the features
+Normalization column.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">features</span><span class="op">$</span><span class="va">Normalization</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  EXCLUDED Intensity </span></span>
+<span><span class="co">#&gt;         2       148</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="npx-values">NPX values<a class="anchor" aria-label="anchor" href="#npx-values"></a>
+</h3>
+<p>Normalized protein expression:</p>
+<p>The <code>NPX</code> values in this file are intensity normalized by
+Olink (<code>Normalization == "Intensity"</code>), so plate effects have
+already been removed and no further plate correction is needed. Two
+assays were “EXCLUDED” by Olink and have no values; omiprep’s
+missingness filter removes them below.</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="quick-summary-of-the-omiprep-object">Quick summary of the Omiprep object<a class="anchor" aria-label="anchor" href="#quick-summary-of-the-omiprep-object"></a>
+<h2 id="limit-of-detection-optional">Limit of detection (OPTIONAL)<a class="anchor" aria-label="anchor" href="#limit-of-detection-optional"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/summary.Omiprep.html">summary</a></span><span class="op">(</span><span class="va">mydata</span><span class="op">)</span></span>
+<p>Values below an assay’s LOD are still reported as numbers, so
+omiprep’s missingness filters do not see them. <em>Olink recommends
+keeping below-LOD values</em> in downstream analyses, but excluding
+assays where a large share of samples is below LOD, with the cutoff
+chosen for each study (<a href="https://cran.r-project.org/web/packages/OlinkAnalyzeVignettes/vignettes/lod.html" class="external-link">OlinkAnalyze
+LOD vignette</a>).</p>
+<p><em>omiprep therefore applies no LOD filter by default</em>; here is
+how to make that choice.</p>
+<p><code><a href="https://rdrr.io/pkg/OlinkAnalyze/man/olink_lod.html" class="external-link">OlinkAnalyze::olink_lod()</a></code> works on the long data. With
+<code>lod_method = "NCLOD"</code> it estimates each assay’s LOD from the
+study’s negative controls, which needs at least 10 distinctly named
+negative controls (this file has 10, <code>NC01</code> to
+<code>NC10</code>). Studies with fewer can use Olink’s published fixed
+LOD file with <code>lod_method = "FixedLOD"</code>.</p>
+<div class="section level3">
+<h3 id="read-in-the-npx-data-keeping-it-in-long-format-and-calculate-lod">Read in the NPX data, keeping it in long format, and calculate
+LOD<a class="anchor" aria-label="anchor" href="#read-in-the-npx-data-keeping-it-in-long-format-and-calculate-lod"></a>
+</h3>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">npx</span> <span class="op">&lt;-</span> <span class="fu">OlinkAnalyze</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/OlinkAnalyze/man/read_npx.html" class="external-link">read_NPX</a></span><span class="op">(</span><span class="va">olink_file</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: <span style="color: #0000BB;">"OID90011"</span> and <span style="color: #0000BB;">"OID90116"</span> have <span style="color: #0000BB;">"NPX"</span> = NA for all samples.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider running `clean_npx()` next!</span></span>
+<span><span class="co">#&gt; Warning: Duplicate SampleIDs detected: <span style="color: #0000BB;">"PC1"</span>, <span style="color: #0000BB;">"PC2"</span>, <span style="color: #0000BB;">"PC3"</span>, <span style="color: #0000BB;">"PC4"</span>, <span style="color: #0000BB;">"PC5"</span>, <span style="color: #0000BB;">"SC1"</span>, <span style="color: #0000BB;">"SC2"</span>,</span></span>
+<span><span class="co">#&gt; and <span style="color: #0000BB;">"SC3"</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Consider running `clean_npx()` next!</span></span>
+<span><span class="co"># check_npx() warns about the two excluded assays and the repeated control names</span></span>
+<span><span class="va">npx_lod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">OlinkAnalyze</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/OlinkAnalyze/man/olink_lod.html" class="external-link">olink_lod</a></span><span class="op">(</span><span class="va">npx</span>, lod_method <span class="op">=</span> <span class="st">"NCLOD"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="estimate-the-share-of-samples-below-lod-per-assay">Estimate the share of samples below LOD, per assay<a class="anchor" aria-label="anchor" href="#estimate-the-share-of-samples-below-lod-per-assay"></a>
+</h3>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># share of samples below LOD, per assay</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="va">npx_lod</span><span class="op">[</span><span class="va">npx_lod</span><span class="op">$</span><span class="va">SampleType</span> <span class="op">==</span> <span class="st">"SAMPLE"</span> <span class="op">&amp;</span> <span class="va">npx_lod</span><span class="op">$</span><span class="va">AssayType</span> <span class="op">==</span> <span class="st">"assay"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">npx_lod</span><span class="op">$</span><span class="va">NPX</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">below_lod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">NPX</span> <span class="op">&lt;</span> <span class="va">s</span><span class="op">$</span><span class="va">LOD</span>, <span class="va">s</span><span class="op">$</span><span class="va">OlinkID</span>, <span class="va">mean</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/summary.Omiprep.html">summary</a></span><span class="op">(</span><span class="va">below_lod</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt; 0.01000 0.03781 0.06061 0.10871 0.08081 0.81818</span></span></code></pre></div>
+<div class="section level4">
+<h4 id="a-histogram-of-the-share-of-samples-below-lod-per-assay">A histogram of the share of samples below LOD, per assay<a class="anchor" aria-label="anchor" href="#a-histogram-of-the-share-of-samples-below-lod-per-assay"></a>
+</h4>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">below_lod</span>, breaks <span class="op">=</span> <span class="fl">20</span>, main <span class="op">=</span> <span class="st">"Share of samples below LOD, per assay"</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">"Fraction below LOD"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="olink_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="700"></p>
+<p>Most assays are well detected, but some have most samples below LOD.
+There are two ways to act on this. Choose one; do not apply both to the
+same data.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="route-1-keep-the-values-exclude-poorly-detected-assays">Route 1: keep the values, exclude poorly detected assays<a class="anchor" aria-label="anchor" href="#route-1-keep-the-values-exclude-poorly-detected-assays"></a>
+</h3>
+<p>This follows Olink’s recommendation. Here we exclude assays with more
+than half of samples below LOD (an example cutoff, not a
+recommendation): drop them from the long table, then pass the table
+straight to <code><a href="../reference/read_olink.html">read_olink()</a></code>, which accepts a data frame as
+well as a file path and returns the same list as before. This is the
+route used in the QC section below.</p>
+<div class="section level4">
+<h4 id="identify-assays-to-exclude">Identify assays to exclude<a class="anchor" aria-label="anchor" href="#identify-assays-to-exclude"></a>
+</h4>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">low_detect</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">below_lod</span><span class="op">)</span><span class="op">[</span><span class="va">below_lod</span> <span class="op">&gt;</span> <span class="fl">0.5</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">low_detect</span><span class="op">)</span>   <span class="co"># assays excluded on LOD</span></span>
+<span><span class="co">#&gt; [1] 9</span></span></code></pre></div>
+</div>
+<div class="section level4">
+<h4 id="process-the-long-table-to-keep-only-the-assays-above-lod-then-build-the-omiprep">Process the long table to keep only the assays above LOD, then build
+the Omiprep<a class="anchor" aria-label="anchor" href="#process-the-long-table-to-keep-only-the-assays-above-lod-then-build-the-omiprep"></a>
+</h4>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">## A npx data frame with only the assays above LOD, then build the Omiprep object</span></span>
+<span><span class="va">npx_keep</span> <span class="op">&lt;-</span> <span class="va">npx_lod</span><span class="op">[</span><span class="op">!</span><span class="va">npx_lod</span><span class="op">$</span><span class="va">OlinkID</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">low_detect</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="co">## process the npx_keep long format data frame with read_olink() returning </span></span>
+<span><span class="co">## a list object</span></span>
+<span><span class="va">dat_keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_olink.html">read_olink</a></span><span class="op">(</span><span class="va">npx_keep</span>, return_Omiprep <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat_keep</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "data"                 "samples"              "features"            </span></span>
+<span><span class="co">#&gt; [4] "controls"             "control_metadata"     "measurement_metadata"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dat_keep</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 100 141</span></span></code></pre></div>
+<p>The excluded assays are then simply absent from the data. To keep
+them in the object and have them listed as exclusions in the QC report
+instead, build the object from <code>dat</code> and pass the assays to
+keep to <code><a href="../reference/quality_control.html">quality_control()</a></code> with
+<code>feature_ids = setdiff(dat$features$feature_id, low_detect)</code>.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="route-2-set-below-lod-values-to-na">Route 2: set below-LOD values to NA<a class="anchor" aria-label="anchor" href="#route-2-set-below-lod-values-to-na"></a>
+</h3>
+<p>Alternatively, treat values below LOD as missing. Set them to
+<code>NA</code> in the long table, then pass it to
+<code><a href="../reference/read_olink.html">read_olink()</a></code> as in Route 1.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">## define a new long format object with the npx data</span></span>
+<span><span class="va">npx_masked</span> <span class="op">&lt;-</span> <span class="va">npx_lod</span></span>
+<span></span>
+<span><span class="co">## set NPX values below LOD to NA</span></span>
+<span><span class="va">npx_masked</span><span class="op">$</span><span class="va">NPX</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">npx_masked</span><span class="op">$</span><span class="va">LOD</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">npx_masked</span><span class="op">$</span><span class="va">NPX</span> <span class="op">&lt;</span> <span class="va">npx_masked</span><span class="op">$</span><span class="va">LOD</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span></span>
+<span><span class="co">## process the npx_keep long format data frame with read_olink() returning </span></span>
+<span><span class="co">## a list object</span></span>
+<span><span class="va">dat_lod</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_olink.html">read_olink</a></span><span class="op">(</span><span class="va">npx_masked</span>, return_Omiprep <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"list object names:\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; list object names:</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat_lod</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "data"                 "samples"              "features"            </span></span>
+<span><span class="co">#&gt; [4] "controls"             "control_metadata"     "measurement_metadata"</span></span>
+<span></span>
+<span><span class="co"># share of missing values per assay, before and after masking</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nMissingness in original data:\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Missingness in original data:</span></span>
+<span><span class="fu"><a href="../reference/summary.Omiprep.html">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt;  0.0000  0.0000  0.0100  0.0208  0.0100  1.0000</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\nMissingness in masked data:\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Missingness in masked data:</span></span>
+<span><span class="fu"><a href="../reference/summary.Omiprep.html">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">dat_lod</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt;  0.0100  0.0400  0.0700  0.1273  0.0900  1.0000</span></span></code></pre></div>
+<p><code>dat_lod</code> can be passed to <code><a href="../reference/class_omiprep.html">Omiprep()</a></code> and
+<code><a href="../reference/quality_control.html">quality_control()</a></code> exactly as below. Note that omiprep’s
+missingness thresholds then act as LOD thresholds: with
+<code>feature_missingness = 0.2</code>, any assay with more than 20% of
+samples below LOD is removed, and samples with many low values may
+exceed <code>sample_missingness</code>. Choose those thresholds with
+that in mind.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="create-the-omiprep-object-and-run-qc">Create the Omiprep object and run QC<a class="anchor" aria-label="anchor" href="#create-the-omiprep-object-and-run-qc"></a>
+</h2>
+<p>Here we continue with the Route 1 data, <code>dat_keep</code>.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mydata</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_omiprep.html">Omiprep</a></span><span class="op">(</span>data     <span class="op">=</span> <span class="va">dat_keep</span><span class="op">$</span><span class="va">data</span>,</span>
+<span>                  features <span class="op">=</span> <span class="va">dat_keep</span><span class="op">$</span><span class="va">features</span>,</span>
+<span>                  samples  <span class="op">=</span> <span class="va">dat_keep</span><span class="op">$</span><span class="va">samples</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/summary.Omiprep.html">summary</a></span><span class="op">(</span><span class="va">mydata</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Omiprep Object Summary</span></span>
 <span><span class="co">#&gt; --------------------------</span></span>
-<span><span class="co">#&gt; Samples      : 90</span></span>
-<span><span class="co">#&gt; Features     : 100</span></span>
+<span><span class="co">#&gt; Samples      : 100</span></span>
+<span><span class="co">#&gt; Features     : 141</span></span>
 <span><span class="co">#&gt; Data Layers  : 1</span></span>
 <span><span class="co">#&gt; Layer Names  : input</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -160,12 +392,12 @@ the <code>Omiprep</code> class object.</p>
 <span><span class="co">#&gt; Feature Summary Layers: none</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Sample Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 9</span></span>
-<span><span class="co">#&gt;   Names  : sample_id, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, qc_n_warnings, qc_any_warning</span></span>
+<span><span class="co">#&gt;   Columns: 38</span></span>
+<span><span class="co">#&gt;   Names  : sample_id, WellID, PlateID, OSICategory, OSISummary, OSITimeToCentrifugation, OSIPreparationTemperature, IndexPlate, SampleType, DataAnalysisRefID, AssayType, Panel, SoftwareVersion, SoftwareName, PanelDataArchiveVersion, PreProcessingVersion, PreProcessingSoftware, InstrumentType, BlockQCFail, RunID, ExperimentName, RunIdentifier, InstrumentID, LibraryNumber, SampleIndexVersion, Reads, Included, PreProcessingRunTimestamp, AssayCategory, AssaySystematicEffect, BlockSystematicEffect, Log2CountFrac, MedianLog2CountFrac, ExtNormCountMedian, MedianExtNormCountMedian, SampleQC_n_warn, SampleQC_n_fail, SampleQC_any_fail</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Feature Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 9</span></span>
-<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization</span></span>
+<span><span class="co">#&gt;   Columns: 39</span></span>
+<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, Block, Normalization, InterCV, SampleBlockQCWarn, SampleBlockQCFail, AssayQCWarn, AssayQC, SampleType, DataAnalysisRefID, AssayType, Panel, SoftwareVersion, SoftwareName, PanelDataArchiveVersion, PreProcessingVersion, PreProcessingSoftware, InstrumentType, BlockQCFail, RunID, ExperimentName, RunIdentifier, InstrumentID, LibraryNumber, SampleIndexVersion, Reads, Included, PreProcessingRunTimestamp, AssayCategory, AssaySystematicEffect, BlockSystematicEffect, Log2CountFrac, MedianLog2CountFrac, ExtNormCountMedian, MedianExtNormCountMedian, AssayQC_n_warn, AssayQC_n_fail</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Exclusion Codes Summary:</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -185,44 +417,36 @@ the <code>Omiprep</code> class object.</p>
 <span><span class="co">#&gt; extreme_feature_missingness      | 0</span></span>
 <span><span class="co">#&gt; user_defined_feature_missingness | 0</span></span>
 <span><span class="co">#&gt; user_defined_feature_skewness    | 0</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="qc-olink-data">QC Olink data<a class="anchor" aria-label="anchor" href="#qc-olink-data"></a>
-</h2>
-<p>Perform the QC steps using the <code>quality_control</code>
-function.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mydata</span> <span class="op">&lt;-</span> <span class="va">mydata</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/quality_control.html">quality_control</a></span><span class="op">(</span>source_layer        <span class="op">=</span> <span class="st">"input"</span>, </span>
-<span>                  sample_missingness  <span class="op">=</span> <span class="fl">0.2</span>, </span>
-<span>                  feature_missingness <span class="op">=</span> <span class="fl">0.2</span>, </span>
-<span>                  total_sum_abundance_sd  <span class="op">=</span> <span class="fl">5</span>, </span>
-<span>                  outlier_udist       <span class="op">=</span> <span class="fl">5</span>, </span>
-<span>                  outlier_treatment   <span class="op">=</span> <span class="st">"leave_be"</span>, </span>
-<span>                  winsorize_quantile  <span class="op">=</span> <span class="fl">1.0</span>, </span>
-<span>                  tree_cut_height     <span class="op">=</span> <span class="fl">0.5</span>, </span>
-<span>                  pc_outlier_sd       <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                  feature_selection   <span class="op">=</span> <span class="st">"max_var_exp"</span>,</span>
-<span>                  features_exclude_but_keep <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>                  cores               <span class="op">=</span> <span class="fl">1</span></span>
-<span>                  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/quality_control.html">quality_control</a></span><span class="op">(</span>source_layer           <span class="op">=</span> <span class="st">"input"</span>,</span>
+<span>                  sample_missingness     <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>                  feature_missingness    <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>                  total_sum_abundance_sd <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                  outlier_udist          <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                  outlier_treatment      <span class="op">=</span> <span class="st">"leave_be"</span>,</span>
+<span>                  winsorize_quantile     <span class="op">=</span> <span class="fl">1.0</span>,</span>
+<span>                  tree_cut_height        <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>                  pc_outlier_sd          <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>                  feature_selection      <span class="op">=</span> <span class="st">"max_var_exp"</span>,</span>
+<span>                  cores                  <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting Omics QC Process</span> <span style="color: #00BBBB;">───────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Validating input parameters</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Validating input parameters <span style="color: #B2B2B2;">[7ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Validating input parameters <span style="color: #B2B2B2;">[8ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 17</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data<span style="color: #00BB00;">✔</span> Sample &amp; Feature Summary Statistics for raw data <span style="color: #B2B2B2;">[438ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 2</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data<span style="color: #00BB00;">✔</span> Sample &amp; Feature Summary Statistics for raw data <span style="color: #B2B2B2;">[841ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Copying input data to new 'qc' data layer</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Copying input data to new 'qc' data layer <span style="color: #B2B2B2;">[29ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Copying input data to new 'qc' data layer <span style="color: #B2B2B2;">[34ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s) <span style="color: #B2B2B2;">[20ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s) <span style="color: #B2B2B2;">[28ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for extreme feature missingness &gt;=80% - excluding 0 feature(s)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme feature missingness &gt;=80% - excluding 0 feature(s) <span style="color: #B2B2B2;">[17m</span>…</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme feature missingness &gt;=80% - excluding 2 feature(s) <span style="color: #B2B2B2;">[18m</span>…</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for sample missingness at specified level of &gt;=20% - excluding 0 sa…</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for sample missingness at specified level of &gt;=20% - excluding 0 sa…</span></span>
@@ -234,43 +458,40 @@ function.</p>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Running sample data PCA outlier analysis at +/- 5 Sdev</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Running sample data PCA outlier analysis at +/- 5 Sdev <span style="color: #B2B2B2;">[14ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Running sample data PCA outlier analysis at +/- 5 Sdev <span style="color: #B2B2B2;">[17ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 17</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 2</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…<span style="color: #BBBB00;">!</span> The stated max PCs [max_num_pcs=10] to use in PCA outlier assessment is greater than the number of available informative PCs [2]</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…<span style="color: #00BB00;">✔</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 17</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 2</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...── <span style="font-weight: bold;">Step timings</span> ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...</span></span>
 <span><span class="co">#&gt;                         step seconds   pct</span></span>
 <span><span class="co">#&gt;                   validation    0.00   0.0</span></span>
-<span><span class="co">#&gt;                summarise_raw    0.43  22.9</span></span>
+<span><span class="co">#&gt;                summarise_raw    0.83  29.5</span></span>
 <span><span class="co">#&gt;                   copy_layer    0.00   0.0</span></span>
 <span><span class="co">#&gt;   extreme_sample_missingness    0.00   0.0</span></span>
 <span><span class="co">#&gt;  extreme_feature_missingness    0.00   0.0</span></span>
 <span><span class="co">#&gt;           sample_missingness    0.00   0.0</span></span>
-<span><span class="co">#&gt;          total_sum_abundance    0.01   0.5</span></span>
-<span><span class="co">#&gt;                summarise_pca    0.51  27.2</span></span>
-<span><span class="co">#&gt;              summarise_final    0.75  40.0</span></span>
-<span><span class="co">#&gt;                        total    1.88 100.2</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating final QC dataset... <span style="color: #B2B2B2;">[776ms]</span></span></span>
+<span><span class="co">#&gt;          total_sum_abundance    0.00   0.0</span></span>
+<span><span class="co">#&gt;                summarise_pca    0.94  33.5</span></span>
+<span><span class="co">#&gt;              summarise_final    0.80  28.5</span></span>
+<span><span class="co">#&gt;                        total    2.81 100.0</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating final QC dataset... <span style="color: #B2B2B2;">[850ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 'Omics QC Process Completed</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 'Omics QC Process Completed <span style="color: #B2B2B2;">[13ms]</span></span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="quick-summary-of-the-omiprep-object-following-qc">Quick summary of the Omiprep object following QC<a class="anchor" aria-label="anchor" href="#quick-summary-of-the-omiprep-object-following-qc"></a>
-</h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 'Omics QC Process Completed <span style="color: #B2B2B2;">[17ms]</span></span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summary.Omiprep.html">summary</a></span><span class="op">(</span><span class="va">mydata</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Omiprep Object Summary</span></span>
 <span><span class="co">#&gt; --------------------------</span></span>
-<span><span class="co">#&gt; Samples      : 90</span></span>
-<span><span class="co">#&gt; Features     : 100</span></span>
+<span><span class="co">#&gt; Samples      : 100</span></span>
+<span><span class="co">#&gt; Features     : 141</span></span>
 <span><span class="co">#&gt; Data Layers  : 2</span></span>
 <span><span class="co">#&gt; Layer Names  : input, qc</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -278,12 +499,12 @@ function.</p>
 <span><span class="co">#&gt; Feature Summary Layers: input, qc</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Sample Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 11</span></span>
-<span><span class="co">#&gt;   Names  : sample_id, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, qc_n_warnings, qc_any_warning, reason_excluded, excluded</span></span>
+<span><span class="co">#&gt;   Columns: 40</span></span>
+<span><span class="co">#&gt;   Names  : sample_id, WellID, PlateID, OSICategory, OSISummary, OSITimeToCentrifugation, OSIPreparationTemperature, IndexPlate, SampleType, DataAnalysisRefID, AssayType, Panel, SoftwareVersion, SoftwareName, PanelDataArchiveVersion, PreProcessingVersion, PreProcessingSoftware, InstrumentType, BlockQCFail, RunID, ExperimentName, RunIdentifier, InstrumentID, LibraryNumber, SampleIndexVersion, Reads, Included, PreProcessingRunTimestamp, AssayCategory, AssaySystematicEffect, BlockSystematicEffect, Log2CountFrac, MedianLog2CountFrac, ExtNormCountMedian, MedianExtNormCountMedian, SampleQC_n_warn, SampleQC_n_fail, SampleQC_any_fail, reason_excluded, excluded</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Feature Annotation (metadata):</span></span>
-<span><span class="co">#&gt;   Columns: 11</span></span>
-<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, MissingFreq, Panel, Panel_Version, PlateID, LOD, Normalization, reason_excluded, excluded</span></span>
+<span><span class="co">#&gt;   Columns: 41</span></span>
+<span><span class="co">#&gt;   Names  : feature_id, UniProt, Assay, Block, Normalization, InterCV, SampleBlockQCWarn, SampleBlockQCFail, AssayQCWarn, AssayQC, SampleType, DataAnalysisRefID, AssayType, Panel, SoftwareVersion, SoftwareName, PanelDataArchiveVersion, PreProcessingVersion, PreProcessingSoftware, InstrumentType, BlockQCFail, RunID, ExperimentName, RunIdentifier, InstrumentID, LibraryNumber, SampleIndexVersion, Reads, Included, PreProcessingRunTimestamp, AssayCategory, AssaySystematicEffect, BlockSystematicEffect, Log2CountFrac, MedianLog2CountFrac, ExtNormCountMedian, MedianExtNormCountMedian, AssayQC_n_warn, AssayQC_n_fail, reason_excluded, excluded</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Exclusion Codes Summary:</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -294,15 +515,19 @@ function.</p>
 <span><span class="co">#&gt; extreme_sample_missingness        | 0</span></span>
 <span><span class="co">#&gt; user_defined_sample_missingness   | 0</span></span>
 <span><span class="co">#&gt; user_defined_sample_totalpeakarea | 0</span></span>
-<span><span class="co">#&gt; user_defined_sample_pca_outlier   | 0</span></span>
+<span><span class="co">#&gt; user_defined_sample_pca_outlier   | 3</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Feature Exclusions:</span></span>
 <span><span class="co">#&gt; Exclusion | Count</span></span>
 <span><span class="co">#&gt; -----------------</span></span>
 <span><span class="co">#&gt; user_excluded                    | 0</span></span>
-<span><span class="co">#&gt; extreme_feature_missingness      | 0</span></span>
+<span><span class="co">#&gt; extreme_feature_missingness      | 2</span></span>
 <span><span class="co">#&gt; user_defined_feature_missingness | 0</span></span>
 <span><span class="co">#&gt; user_defined_feature_skewness    | 0</span></span></code></pre></div>
+<p>The exclusion summary shows the two assays Olink excluded (removed
+for missingness) and the outlier samples found by PCA. The assays
+removed for LOD are not listed, as they were dropped before the object
+was built.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
