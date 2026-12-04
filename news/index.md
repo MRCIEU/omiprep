@@ -1,5 +1,43 @@
 # Changelog
 
+## omiprep 1.0.0
+
+### New features
+
+- [`simulate_omics()`](https://mrcieu.github.io/omiprep/reference/simulate_omics.md)
+  generates synthetic omics data sets with known structure, missingness
+  and planted artefacts, for testing and benchmarking.
+
+### Breaking changes
+
+- `quality_control(total_sum_abundance_sd)` now defaults to `NULL`, so
+  samples are no longer filtered on total sum abundance unless
+  requested. This filter is designed for mass spectrometry data and is
+  not recommended for NMR or affinity-based proteomics platforms. To
+  restore the previous behaviour, set `total_sum_abundance_sd = 5`.
+
+### Improvements
+
+- Parallel processing reuses one socket cluster across a whole
+  [`quality_control()`](https://mrcieu.github.io/omiprep/reference/quality_control.md)
+  run on Windows, and respects `SLURM_CPUS_PER_TASK`.
+- `tree_and_independent_features(fast = TRUE)` documentation now states
+  that it assumes values are missing because they fall below the limit
+  of detection.
+- [`pc_and_outliers()`](https://mrcieu.github.io/omiprep/reference/pc_and_outliers.md)
+  gives an informative error when too few samples or features remain
+  after filtering.
+- [`feature_describe()`](https://mrcieu.github.io/omiprep/reference/feature_describe.md)
+  returns a stable set of columns regardless of data size.
+
+### Bug fixes
+
+- [`total_sum_abundance()`](https://mrcieu.github.io/omiprep/reference/total_sum_abundance.md)
+  no longer fails when only one complete feature remains.
+- Report generation resolves file paths correctly and gives clearer
+  errors for missing LaTeX dependencies.
+- Fixed `Omiprep` class defaults that broke the pkgdown build.
+
 ## omiprep 0.9.0
 
 First public, peer-review release. `omiprep` is the successor to

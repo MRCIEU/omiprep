@@ -27,7 +27,7 @@ dat <- read_olink(olink_file,
 #> * "quant": "NPX" was selected. Options were "NPX" or "PCNormalizedNPX".
 #> Please use `preferred_names` to select a different column name.
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmpo6IK2A/duckdb
+#> ℹ /tmp/Rtmppwt4ne/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
@@ -350,7 +350,7 @@ mydata <- mydata |>
   quality_control(source_layer           = "input",
                   sample_missingness     = 0.2,
                   feature_missingness    = 0.2,
-                  total_sum_abundance_sd = 5,
+                  total_sum_abundance_sd = NULL, ## not recommended for affinity-based platforms
                   outlier_udist          = 5,
                   outlier_treatment      = "leave_be",
                   winsorize_quantile     = 1.0,
@@ -365,16 +365,16 @@ mydata <- mydata |>
 #> 
 #> ℹ Sample & Feature Summary Statistics for raw data
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
-#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [841ms]
+#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [689ms]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
-#> ✔ Copying input data to new 'qc' data layer [34ms]
+#> ✔ Copying input data to new 'qc' data layer [29ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
-#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [28ms]
+#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [22ms]
 #> 
 #> ℹ Assessing for extreme feature missingness >=80% - excluding 0 feature(s)
-#> ✔ Assessing for extreme feature missingness >=80% - excluding 2 feature(s) [18m…
+#> ✔ Assessing for extreme feature missingness >=80% - excluding 2 feature(s) [19m…
 #> 
 #> ℹ Assessing for sample missingness at specified level of >=20% - excluding 0 sa…
 #> ✔ Assessing for sample missingness at specified level of >=20% - excluding 0 sa…
@@ -382,11 +382,8 @@ mydata <- mydata |>
 #> ℹ Assessing for feature missingness at specified level of >=20% - excluding 0 f…
 #> ✔ Assessing for feature missingness at specified level of >=20% - excluding 0 f…
 #> 
-#> ℹ Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s)
-#> ✔ Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…
-#> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [17ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [16ms]
 #> 
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
@@ -401,19 +398,18 @@ mydata <- mydata |>
 #> ℹ Creating final QC dataset...
 #>                         step seconds   pct
 #>                   validation    0.00   0.0
-#>                summarise_raw    0.83  29.5
+#>                summarise_raw    0.68  29.4
 #>                   copy_layer    0.00   0.0
 #>   extreme_sample_missingness    0.00   0.0
 #>  extreme_feature_missingness    0.00   0.0
 #>           sample_missingness    0.00   0.0
-#>          total_sum_abundance    0.00   0.0
-#>                summarise_pca    0.94  33.5
-#>              summarise_final    0.80  28.5
-#>                        total    2.81 100.0
-#> ✔ Creating final QC dataset... [850ms]
+#>                summarise_pca    0.79  34.1
+#>              summarise_final    0.65  28.1
+#>                        total    2.32 100.2
+#> ✔ Creating final QC dataset... [697ms]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [17ms]
+#> ✔ 'Omics QC Process Completed [20ms]
 ```
 
 ``` r

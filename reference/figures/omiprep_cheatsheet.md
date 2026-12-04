@@ -22,7 +22,7 @@ Wrapper that runs the full omiprep QC pipeline on a layer.
 
 quality_control(omiprep, source_layer = "input", sample_missingness =
 0.2, feature_missingness = 0.2, feature_skewness_threshold = NULL,
-feature_skewness_direction = "left", total_sum_abundance_sd = 5,
+feature_skewness_direction = "left", total_sum_abundance_sd = NULL,
 outlier_udist = 5, outlier_treatment = "leave_be", winsorize_quantile =
 1.0, tree_cut_height = 0.5, feature_selection = "max_var_exp",
 pc_outlier_sd = 5, max_num_pcs = 10, sample_ids = NULL, feature_ids =
@@ -32,11 +32,11 @@ NULL, features_exclude_but_keep = NULL, cores = NULL, fast = FALSE)
 
 Construct the S7 container for omics data, samples, and features.
 
-Omiprep(data = data, samples = samples, features = features) \# inspect
-& layer-stack helpers summary(omiprep) add_layer(current, layer,
-layer_name, force = FALSE) batch_normalise(omiprep, run_mode_col,
-run_mode_colmap, source_layer = "input", dest_layer =
-"batch_normalised")
+Omiprep(data = data, samples = samples, features = features, exclusions)
+\# optional: pre-set sample/feature exclusions \# inspect & layer-stack
+helpers summary(omiprep) add_layer(current, layer, layer_name, force =
+FALSE) batch_normalise(omiprep, run_mode_col, run_mode_colmap,
+source_layer = "input", dest_layer = "batch_normalised")
 
 ## Reporting
 
@@ -60,7 +60,8 @@ pc_and_outliers(omiprep, source_layer, sample_ids, feature_ids)
 tree_and_independent_features(data, tree_cut_height = 0.5,
 features_exclude = NULL, feature_selection = "max_var_exp", cores =
 NULL, fast = FALSE) feature_skewness(data, threshold = NULL, direction =
-"left")
+"left") \# lower-level helpers missingness(data, by = "row") outliers(x,
+nsd = 3) total_sum_abundance(data, ztransform = TRUE)
 
 ## Export
 
@@ -97,7 +98,7 @@ High-level flow from raw vendor file to QC'd, reportable Omiprep object.
 
 - Sample / feature missingness
 - Feature skewness
-- Total sum abundance outliers
+- Total sum abundance outliers (MS data)
 - PCA outliers (max_num_pcs)
 
 **5 · Summary statistics  

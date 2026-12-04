@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">omiprep</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -121,6 +121,25 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">xenos</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 39</span></span></code></pre></div>
 <div class="section level3">
+<h3 id="choosing-filters-for-your-data-type">Choosing filters for your data type<a class="anchor" aria-label="anchor" href="#choosing-filters-for-your-data-type"></a>
+</h3>
+<p>To ensure the utility of omiprep across different types of data, a
+range of functions have been included to identify and remove problematic
+samples and/or features. Some of these are better suited to some data
+types than others. For example, total sum abundance
+(<code>total_sum_abundance_sd</code>) is informed by the ‘total peak
+area’ statistic commonly evaluated in mass spectrometry (MS) as an
+indicator of sample dilution errors, injection volume inconsistencies
+and instrument sensitivity drift. It is therefore less relevant to
+NMR-derived metabolomics (e.g. Nightingale), which returns absolute
+quantifications, and to affinity-based proteomics platforms (e.g. Olink,
+SomaLogic), which operate on different biochemical and mathematical
+principles. When processing these data types we recommend not filtering
+on this metric. For this reason <code>total_sum_abundance_sd</code>
+defaults to <code>NULL</code> (no filtering); the MS (Metabolon) example
+below sets it explicitly.</p>
+</div>
+<div class="section level3">
 <h3 id="run-the-quality-control-pipeline">Run the quality control pipeline<a class="anchor" aria-label="anchor" href="#run-the-quality-control-pipeline"></a>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -129,7 +148,7 @@
 <span>  <span class="fu"><a href="../reference/quality_control.html">quality_control</a></span><span class="op">(</span>source_layer              <span class="op">=</span> <span class="st">"input"</span>, </span>
 <span>                  sample_missingness        <span class="op">=</span> <span class="fl">0.2</span>, </span>
 <span>                  feature_missingness       <span class="op">=</span> <span class="fl">0.2</span>, </span>
-<span>                  total_sum_abundance_sd    <span class="op">=</span> <span class="fl">5</span>, </span>
+<span>                  total_sum_abundance_sd    <span class="op">=</span> <span class="fl">5</span>,  <span class="co">## MS data; default NULL (no TSA filtering)</span></span>
 <span>                  outlier_udist             <span class="op">=</span> <span class="fl">5</span>, </span>
 <span>                  outlier_treatment         <span class="op">=</span> <span class="st">"leave_be"</span>, </span>
 <span>                  winsorize_quantile        <span class="op">=</span> <span class="fl">1.0</span>, </span>
@@ -155,16 +174,16 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 2</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data<span style="color: #00BB00;">✔</span> Sample &amp; Feature Summary Statistics for raw data <span style="color: #B2B2B2;">[1.5s]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample &amp; Feature Summary Statistics for raw data<span style="color: #00BB00;">✔</span> Sample &amp; Feature Summary Statistics for raw data <span style="color: #B2B2B2;">[1.4s]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Copying input data to new 'qc' data layer</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Copying input data to new 'qc' data layer <span style="color: #B2B2B2;">[21ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s) <span style="color: #B2B2B2;">[17ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme sample missingness &gt;=80% - excluding 0 sample(s) <span style="color: #B2B2B2;">[23ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for extreme feature missingness &gt;=80% - excluding 0 feature(s)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme feature missingness &gt;=80% - excluding 4 feature(s) <span style="color: #B2B2B2;">[17m</span>…</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for extreme feature missingness &gt;=80% - excluding 4 feature(s) <span style="color: #B2B2B2;">[18m</span>…</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Assessing for sample missingness at specified level of &gt;=20% - excluding 0 sa…</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Assessing for sample missingness at specified level of &gt;=20% - excluding 1 sa…</span></span>
@@ -176,12 +195,11 @@
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Running sample data PCA outlier analysis at +/- 5 Sdev</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Running sample data PCA outlier analysis at +/- 5 Sdev <span style="color: #B2B2B2;">[17ms]</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Running sample data PCA outlier analysis at +/- 5 Sdev <span style="color: #B2B2B2;">[22ms]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Number of informative PCs (Scree acceleration factor): 2</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…<span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> The stated max PCs [max_num_pcs=10] to use in PCA outlier assessment is greater than the number of available informative PCs [2]</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…<span style="color: #BBBB00;">!</span> The stated max PCs [max_num_pcs=10] to use in PCA outlier assessment is greater than the number of available informative PCs [2]</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…<span style="color: #00BB00;">✔</span> Sample PCA outlier analysis - re-identify feature independence and PC outlier…</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...</span></span>
@@ -192,19 +210,19 @@
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Creating final QC dataset...</span></span>
 <span><span class="co">#&gt;                         step seconds   pct</span></span>
 <span><span class="co">#&gt;                   validation    0.00   0.0</span></span>
-<span><span class="co">#&gt;                summarise_raw    1.50  32.8</span></span>
+<span><span class="co">#&gt;                summarise_raw    1.36  33.4</span></span>
 <span><span class="co">#&gt;                   copy_layer    0.00   0.0</span></span>
 <span><span class="co">#&gt;   extreme_sample_missingness    0.00   0.0</span></span>
 <span><span class="co">#&gt;  extreme_feature_missingness    0.00   0.0</span></span>
 <span><span class="co">#&gt;           sample_missingness    0.00   0.0</span></span>
 <span><span class="co">#&gt;          total_sum_abundance    0.01   0.2</span></span>
-<span><span class="co">#&gt;                summarise_pca    1.63  35.6</span></span>
-<span><span class="co">#&gt;              summarise_final    1.20  26.2</span></span>
-<span><span class="co">#&gt;                        total    4.58 100.0</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating final QC dataset... <span style="color: #B2B2B2;">[1.2s]</span></span></span>
+<span><span class="co">#&gt;                summarise_pca    1.47  36.1</span></span>
+<span><span class="co">#&gt;              summarise_final    1.01  24.8</span></span>
+<span><span class="co">#&gt;                        total    4.07 100.0</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Creating final QC dataset... <span style="color: #B2B2B2;">[1.1s]</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 'Omics QC Process Completed</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 'Omics QC Process Completed <span style="color: #B2B2B2;">[13ms]</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> 'Omics QC Process Completed <span style="color: #B2B2B2;">[18ms]</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="view-a-summary-of-the-omiprep-object">View a summary of the Omiprep object<a class="anchor" aria-label="anchor" href="#view-a-summary-of-the-omiprep-object"></a>

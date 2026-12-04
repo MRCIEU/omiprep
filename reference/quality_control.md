@@ -19,7 +19,7 @@ quality_control(
   feature_missingness = 0.2,
   feature_skewness_threshold = NULL,
   feature_skewness_direction = "left",
-  total_sum_abundance_sd = 5,
+  total_sum_abundance_sd = NULL,
   outlier_udist = 5,
   outlier_treatment = "leave_be",
   winsorize_quantile = 1,
@@ -42,7 +42,7 @@ quality_control(
   feature_missingness = 0.2,
   feature_skewness_threshold = NULL,
   feature_skewness_direction = "left",
-  total_sum_abundance_sd = 5,
+  total_sum_abundance_sd = NULL,
   outlier_udist = 5,
   outlier_treatment = "leave_be",
   winsorize_quantile = 1,
@@ -83,11 +83,10 @@ quality_control(
   numeric, optional skewness threshold to exclude features with skewed
   distributions. \`NULL\` by default, which disables the filter: no
   feature is excluded on the basis of skewness unless a threshold is
-  supplied. Skewness is estimated by
-  [`feature_skewness()`](https://mrcieu.github.io/omiprep/reference/feature_skewness.md)
-  on the values in the \`qc\` layer, after missingness filtering and on
-  the scale as supplied (no transformation is applied). The cutoff is on
-  the signed skewness statistic, not a p-value. See
+  supplied. Skewness is estimated by \[feature_skewness()\] on the
+  values in the \`qc\` layer, after missingness filtering and on the
+  scale as supplied (no transformation is applied). The cutoff is on the
+  signed skewness statistic, not a p-value. See
   \`vignette("skewness_qc")\` before enabling it.
 
 - feature_skewness_direction:
@@ -103,7 +102,17 @@ quality_control(
 
 - total_sum_abundance_sd:
 
-  numeric, number of TSA SD after which a sample would be excluded
+  numeric or \`NULL\`, number of total sum abundance (TSA) SDs from the
+  mean after which a sample is excluded. Default \`NULL\` (no TSA
+  filtering). TSA is informed by the 'total peak area' statistic
+  commonly used in mass spectrometry (MS) as an indicator of sample
+  dilution errors, injection volume inconsistencies and instrument
+  sensitivity drift, so this filter is recommended for MS-based data
+  (e.g. Metabolon; a typical value is 5). It is not recommended for
+  NMR-derived metabolomics (e.g. Nightingale), which returns absolute
+  quantifications, or for affinity-based proteomics (e.g. Olink,
+  SomaLogic), which operate on different biochemical and mathematical
+  principles; leave it as \`NULL\` for these platforms.
 
 - outlier_udist:
 

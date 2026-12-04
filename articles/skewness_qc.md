@@ -305,17 +305,17 @@ m_qc <- quality_control(
 #> 
 #> ── Starting Omics QC Process ───────────────────────────────────────────────────
 #> ℹ Validating input parameters
-#> ✔ Validating input parameters [11ms]
+#> ✔ Validating input parameters [10ms]
 #> 
 #> ℹ Sample & Feature Summary Statistics for raw data
 #> ℹ Number of informative PCs (Scree acceleration factor): 3
-#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [38.4s]
+#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [39.1s]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
-#> ✔ Copying input data to new 'qc' data layer [41ms]
+#> ✔ Copying input data to new 'qc' data layer [43ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
-#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [31ms]
+#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [36ms]
 #> 
 #> ℹ Assessing for extreme feature missingness >=80% - excluding 0 feature(s)
 #> ✔ Assessing for extreme feature missingness >=80% - excluding 0 feature(s) [29m…
@@ -330,7 +330,7 @@ m_qc <- quality_control(
 #> ✔ Assessing for feature skewness at threshold <= -1.25 - excluding 80 feature(s…
 #> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [30ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [27ms]
 #> 
 #> ℹ Creating final QC dataset...
 #> ℹ Number of informative PCs (Scree acceleration factor): 6
@@ -340,15 +340,15 @@ m_qc <- quality_control(
 #> ℹ Creating final QC dataset...
 #>                         step seconds   pct
 #>                   validation    0.00   0.0
-#>                summarise_raw   38.37  57.7
-#>                   copy_layer    0.01   0.0
-#>   extreme_sample_missingness    0.01   0.0
-#>  extreme_feature_missingness    0.01   0.0
-#>           sample_missingness    0.01   0.0
-#>          feature_missingness    0.28   0.4
-#>              summarise_final   27.36  41.1
-#>                        total   66.52 100.0
-#> ✔ Creating final QC dataset... [27.7s]
+#>                summarise_raw   39.04  58.1
+#>                   copy_layer    0.02   0.0
+#>   extreme_sample_missingness    0.02   0.0
+#>  extreme_feature_missingness    0.02   0.0
+#>           sample_missingness    0.02   0.0
+#>          feature_missingness    0.27   0.4
+#>              summarise_final   27.57  41.1
+#>                        total   67.15 100.0
+#> ✔ Creating final QC dataset... [27.6s]
 #> 
 #> ℹ 'Omics QC Process Completed
 #> ✔ 'Omics QC Process Completed [13ms]

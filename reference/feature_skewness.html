@@ -9,7 +9,7 @@ skewness threshold."><meta property="og:image" content="https://mrcieu.github.io
 
     <a class="navbar-brand me-2" href="../index.html">omiprep</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,7 +97,7 @@ only skewness is returned and no exclusion flag is calculated.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Skewness is calculated for each feature across samples using <code><a href="https://rdrr.io/pkg/psych/man/describe.html" class="external-link">psych::describe()</a></code>,
+    <p>Skewness is calculated for each feature across samples using [psych::describe()],
 which by default returns the type 3 estimator
 \(b_1 = g_1 \cdot ((n-1)/n)^{3/2}\), where \(g_1\) is the standard
 moment coefficient of skewness and \(n\) is the number of non-missing values for
@@ -107,7 +107,7 @@ imputation is performed. No minimum sample-size is imposed: a feature with only 
 handful of non-missing values will still return an estimate, and such estimates are
 unstable. Features with zero variance return `NaN` and are never flagged.</p>
 <p>The threshold is a cutoff on the skewness statistic itself, not a p-value, and is
-applied to the <strong>signed</strong> value unless `direction = "both"`:</p>
+applied to the **signed** value unless `direction = "both"`:</p>
 <ul><li><p>`direction = "left"` flags features where `skew &lt;= -threshold`;</p></li>
 <li><p>`direction = "right"` flags features where `skew &gt;= threshold`;</p></li>
 <li><p>`direction = "both"` flags features where `abs(skew) &gt;= threshold`.</p></li>
@@ -122,8 +122,8 @@ guidance on interpretation.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="quality_control.html">quality_control()</a></code> for applying this filter within the QC pipeline,
-and <code><a href="feature_describe.html">feature_describe()</a></code>, which also reports per-feature skewness.</p></div>
+    <div class="dont-index"><p>[quality_control()] for applying this filter within the QC pipeline,
+and [feature_describe()], which also reports per-feature skewness.</p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

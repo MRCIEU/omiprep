@@ -31,6 +31,24 @@ length(xenos)
 #> [1] 39
 ```
 
+### Choosing filters for your data type
+
+To ensure the utility of omiprep across different types of data, a range
+of functions have been included to identify and remove problematic
+samples and/or features. Some of these are better suited to some data
+types than others. For example, total sum abundance
+(`total_sum_abundance_sd`) is informed by the ‘total peak area’
+statistic commonly evaluated in mass spectrometry (MS) as an indicator
+of sample dilution errors, injection volume inconsistencies and
+instrument sensitivity drift. It is therefore less relevant to
+NMR-derived metabolomics (e.g. Nightingale), which returns absolute
+quantifications, and to affinity-based proteomics platforms (e.g. Olink,
+SomaLogic), which operate on different biochemical and mathematical
+principles. When processing these data types we recommend not filtering
+on this metric. For this reason `total_sum_abundance_sd` defaults to
+`NULL` (no filtering); the MS (Metabolon) example below sets it
+explicitly.
+
 ### Run the quality control pipeline
 
 ``` r
@@ -40,7 +58,7 @@ mydata <- mydata |>
   quality_control(source_layer              = "input", 
                   sample_missingness        = 0.2, 
                   feature_missingness       = 0.2, 
-                  total_sum_abundance_sd    = 5, 
+                  total_sum_abundance_sd    = 5,  ## MS data; default NULL (no TSA filtering)
                   outlier_udist             = 5, 
                   outlier_treatment         = "leave_be", 
                   winsorize_quantile        = 1.0, 
@@ -66,16 +84,16 @@ mydata <- mydata |>
 #> 
 #> ℹ Sample & Feature Summary Statistics for raw data
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
-#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [1.5s]
+#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [1.4s]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
 #> ✔ Copying input data to new 'qc' data layer [21ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
-#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [17ms]
+#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [23ms]
 #> 
 #> ℹ Assessing for extreme feature missingness >=80% - excluding 0 feature(s)
-#> ✔ Assessing for extreme feature missingness >=80% - excluding 4 feature(s) [17m…
+#> ✔ Assessing for extreme feature missingness >=80% - excluding 4 feature(s) [18m…
 #> 
 #> ℹ Assessing for sample missingness at specified level of >=20% - excluding 0 sa…
 #> ✔ Assessing for sample missingness at specified level of >=20% - excluding 1 sa…
@@ -87,12 +105,11 @@ mydata <- mydata |>
 #> ✔ Calculating total sum abundance outliers at +/- 5 Sdev - excluding 0 sample(s…
 #> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [17ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [22ms]
 #> 
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
-#> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
-#> ! The stated max PCs [max_num_pcs=10] to use in PCA outlier assessment is greater than the number of available informative PCs [2]
+#> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…! The stated max PCs [max_num_pcs=10] to use in PCA outlier assessment is greater than the number of available informative PCs [2]
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…✔ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> 
 #> ℹ Creating final QC dataset...
@@ -103,19 +120,19 @@ mydata <- mydata |>
 #> ℹ Creating final QC dataset...
 #>                         step seconds   pct
 #>                   validation    0.00   0.0
-#>                summarise_raw    1.50  32.8
+#>                summarise_raw    1.36  33.4
 #>                   copy_layer    0.00   0.0
 #>   extreme_sample_missingness    0.00   0.0
 #>  extreme_feature_missingness    0.00   0.0
 #>           sample_missingness    0.00   0.0
 #>          total_sum_abundance    0.01   0.2
-#>                summarise_pca    1.63  35.6
-#>              summarise_final    1.20  26.2
-#>                        total    4.58 100.0
-#> ✔ Creating final QC dataset... [1.2s]
+#>                summarise_pca    1.47  36.1
+#>              summarise_final    1.01  24.8
+#>                        total    4.07 100.0
+#> ✔ Creating final QC dataset... [1.1s]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [13ms]
+#> ✔ 'Omics QC Process Completed [18ms]
 ```
 
 ### View a summary of the Omiprep object

@@ -10,7 +10,7 @@
 <title>omiprep cheatsheet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
-<link href="../../../omiprep%20cheatsheet_files/css2" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   @page {
     size: 1600px 2377px;
@@ -293,7 +293,7 @@ data     &lt;- matrix(input_dat,
                 <span class="arg">feature_missingness</span>        = <span class="num">0.2</span>,
                 <span class="arg">feature_skewness_threshold</span> = NULL,
                 <span class="arg">feature_skewness_direction</span> = <span class="str">"left"</span>,
-                <span class="arg">total_sum_abundance_sd</span>     = <span class="num">5</span>,
+                <span class="arg">total_sum_abundance_sd</span>     = NULL,
                 <span class="arg">outlier_udist</span>              = <span class="num">5</span>,
                 <span class="arg">outlier_treatment</span>          = <span class="str">"leave_be"</span>,
                 <span class="arg">winsorize_quantile</span>         = <span class="num">1.0</span>,
@@ -314,7 +314,8 @@ data     &lt;- matrix(input_dat,
       <p class="lede">Construct the S7 container for omics data, samples, and features.</p>
 <div class="code"><span class="fn">Omiprep</span>(<span class="arg">data</span>     = data,
         <span class="arg">samples</span>  = samples,
-        <span class="arg">features</span> = features)
+        <span class="arg">features</span> = features,
+        <span class="arg">exclusions</span>)  <span class="com"># optional: pre-set sample/feature exclusions</span>
 
 <span class="com"># inspect &amp; layer-stack helpers</span>
 <span class="fn">summary</span>(omiprep)
@@ -367,7 +368,12 @@ data     &lt;- matrix(input_dat,
    <span class="arg">fast</span>              = FALSE)
 
 <span class="fn">feature_skewness</span>(data, <span class="arg">threshold</span> = NULL,
-                 <span class="arg">direction</span> = <span class="str">"left"</span>)</div>
+                 <span class="arg">direction</span> = <span class="str">"left"</span>)
+
+<span class="com"># lower-level helpers</span>
+<span class="fn">missingness</span>(data, <span class="arg">by</span> = <span class="str">"row"</span>)
+<span class="fn">outliers</span>(x, <span class="arg">nsd</span> = <span class="num">3</span>)
+<span class="fn">total_sum_abundance</span>(data, <span class="arg">ztransform</span> = TRUE)</div>
       </div>
     </section>
 
@@ -417,7 +423,7 @@ mydata |&gt;
           <ul>
             <li>Sample / feature missingness</li>
             <li>Feature skewness</li>
-            <li>Total sum abundance outliers</li>
+            <li>Total sum abundance outliers (MS data)</li>
             <li>PCA outliers (max_num_pcs)</li>
           </ul>
         </div>

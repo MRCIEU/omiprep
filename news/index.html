@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">omiprep</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,36 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.0" id="omiprep-100">omiprep 1.0.0<a class="anchor" aria-label="anchor" href="#omiprep-100"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-0-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-0-0"></a></h3>
+<ul><li>
+<code><a href="../reference/simulate_omics.html">simulate_omics()</a></code> generates synthetic omics data sets with known structure, missingness and planted artefacts, for testing and benchmarking.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-1-0-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-0-0"></a></h3>
+<ul><li>
+<code>quality_control(total_sum_abundance_sd)</code> now defaults to <code>NULL</code>, so samples are no longer filtered on total sum abundance unless requested. This filter is designed for mass spectrometry data and is not recommended for NMR or affinity-based proteomics platforms. To restore the previous behaviour, set <code>total_sum_abundance_sd = 5</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="improvements-1-0-0">Improvements<a class="anchor" aria-label="anchor" href="#improvements-1-0-0"></a></h3>
+<ul><li>Parallel processing reuses one socket cluster across a whole <code><a href="../reference/quality_control.html">quality_control()</a></code> run on Windows, and respects <code>SLURM_CPUS_PER_TASK</code>.</li>
+<li>
+<code>tree_and_independent_features(fast = TRUE)</code> documentation now states that it assumes values are missing because they fall below the limit of detection.</li>
+<li>
+<code><a href="../reference/pc_and_outliers.html">pc_and_outliers()</a></code> gives an informative error when too few samples or features remain after filtering.</li>
+<li>
+<code><a href="../reference/feature_describe.html">feature_describe()</a></code> returns a stable set of columns regardless of data size.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-0-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-0-0"></a></h3>
+<ul><li>
+<code><a href="../reference/total_sum_abundance.html">total_sum_abundance()</a></code> no longer fails when only one complete feature remains.</li>
+<li>Report generation resolves file paths correctly and gives clearer errors for missing LaTeX dependencies.</li>
+<li>Fixed <code>Omiprep</code> class defaults that broke the pkgdown build.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="omiprep-090">omiprep 0.9.0<a class="anchor" aria-label="anchor" href="#omiprep-090"></a></h2>
 <p>First public, peer-review release. <code>omiprep</code> is the successor to <strong>metaboprep</strong>, generalised from Nightingale/Metabolon metabolomics to mixed metabolomics and proteomics platforms.</p>

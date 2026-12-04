@@ -33,10 +33,10 @@ data.frame with columns \`feature_id\`, \`skew\`, and
 ## Details
 
 Skewness is calculated for each feature across samples using
-[`psych::describe()`](https://rdrr.io/pkg/psych/man/describe.html),
-which by default returns the type 3 estimator \\b_1 = g_1 \cdot
-((n-1)/n)^{3/2}\\, where \\g_1\\ is the standard moment coefficient of
-skewness and \\n\\ is the number of non-missing values for that feature.
+\[psych::describe()\], which by default returns the type 3 estimator
+\\b_1 = g_1 \cdot ((n-1)/n)^{3/2}\\, where \\g_1\\ is the standard
+moment coefficient of skewness and \\n\\ is the number of non-missing
+values for that feature.
 
 Missing values are dropped feature-wise, so \\n\\ varies between
 features and no imputation is performed. No minimum sample-size is
@@ -45,7 +45,7 @@ return an estimate, and such estimates are unstable. Features with zero
 variance return \`NaN\` and are never flagged.
 
 The threshold is a cutoff on the skewness statistic itself, not a
-p-value, and is applied to the **signed** value unless \`direction =
+p-value, and is applied to the \*\*signed\*\* value unless \`direction =
 "both"\`:
 
 - \`direction = "left"\` flags features where \`skew \<= -threshold\`;
@@ -67,7 +67,5 @@ prompt to inspect a feature rather than as grounds to remove it; see
 
 ## See also
 
-[`quality_control()`](https://mrcieu.github.io/omiprep/reference/quality_control.md)
-for applying this filter within the QC pipeline, and
-[`feature_describe()`](https://mrcieu.github.io/omiprep/reference/feature_describe.md),
-which also reports per-feature skewness.
+\[quality_control()\] for applying this filter within the QC pipeline,
+and \[feature_describe()\], which also reports per-feature skewness.
