@@ -13,7 +13,7 @@ read_olink(
 )
 }
 \arguments{
-\item{filepath}{A string specifying the path to the Olink NPX file.}
+\item{filepath}{A string specifying the path to the Olink NPX file, or a data frame of Olink long-format data already in memory (e.g. from `OlinkAnalyze::read_NPX()`, `OlinkAnalyze::clean_npx()` or `OlinkAnalyze::olink_lod()`), which is then processed in the same way.}
 
 \item{return_Omiprep}{logical, if TRUE return a Omiprep object, if FALSE (default) return a list.}
 

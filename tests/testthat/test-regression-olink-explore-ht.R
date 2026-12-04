@@ -141,3 +141,22 @@ test_that("Explore HT result builds an Omiprep object", {
   expect_s3_class(o, "omiprep::Omiprep")
   expect_identical(dim(o@data)[1:2], dim(r$data))
 })
+
+test_that("read_olink accepts an already-read Olink data frame", {
+  skip_if_not_installed("OlinkAnalyze")
+  df <- make_ht_fixture()
+  from_df   <- suppressMessages(read_olink(df))
+  from_file <- read_ht(df)
+  expect_identical(from_df$data, from_file$data)
+  expect_identical(from_df$features, from_file$features)
+
+  # e.g. after setting below-LOD values to NA in the long table
+  masked <- df
+  masked$NPX[masked$SampleID == "S1" & masked$OlinkID == "OID02"] <- NA
+  expect_true(is.na(suppressMessages(read_olink(masked))$data["S1", "OID02"]))
+})
+
+test_that("read_olink rejects input that is neither a path nor a data frame", {
+  expect_error(read_olink(list(a = 1)), "filepath")
+  expect_error(read_olink(c("a.txt", "b.txt")), "filepath")
+})

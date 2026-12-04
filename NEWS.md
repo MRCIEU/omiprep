@@ -55,3 +55,14 @@ Dated changes made since the 0.9.0 release.
   controls (with plate-tagged IDs when repeated across plates). Duplicated
   sample x assay pairs now raise an error. New arguments: `value_col`,
   `keep_internal_controls`, `verbose`.
+
+* 2026-12-03: New example dataset `olink_v2_example.txt`, a synthetic Olink
+  Explore HT export (100 samples, 150 assays, 5 plates, with sample, negative
+  and plate controls, internal control assays, QC flags and planted QC
+  problems). The Olink vignette now uses it to demonstrate import, a
+  limit-of-detection check with `OlinkAnalyze::olink_lod()`, and QC.
+
+* 2026-12-03: `read_olink()` also accepts Olink long-format data already in
+  memory (e.g. from `OlinkAnalyze::read_NPX()` or `olink_lod()`), so values can
+  be modified, such as setting below-LOD values to `NA`, before import. The
+  Olink vignette shows this as an alternative LOD route.

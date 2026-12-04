@@ -14,76 +14,242 @@ knitr::opts_chunk$set(
 )
 ```
 
+This vignette walks through an Olink Explore HT export: importing it, checking
+the limit of detection (LOD), and running omiprep's quality control. The
+example file is synthetic, generated to look like a real Explore HT export: 100
+samples and 150 assays on 5 plates, with sample, negative and plate controls,
+Olink's internal control assays and QC flags, and a few planted problems for
+the QC to find.
+
 
 ## Import Olink data
 
-Read in the Olink data using the `read_olink` function. Here we will read in the example data provided with the package, as a list object.
+`read_olink()` reads the file with Olink's own `OlinkAnalyze::read_NPX()`, so
+any format that function supports (`.parquet`, `.csv`, `.txt`, `.xlsx`, `.zip`)
+can be used.
 
-
-```{r setup_and_import}
+```{r import}
 library(omiprep)
 
-# example file
-olink_file <- system.file("extdata", "olink_v1_example.txt", package="omiprep")
-
-# import
-dat <- read_olink(olink_file, 
-                  return_Omiprep = FALSE )
+olink_file <- system.file("extdata", "olink_v2_example.txt", package = "omiprep")
+dat <- read_olink(olink_file,
+                  return_Omiprep = FALSE)
 ```
 
+## A quick look to identify the types of data imported
 
-## Quick look to identify the types of data imported
+Note that we would advocate that you read in olink data as a list object first, as it will often have additional information that you may wish to inspect prior to creating the Omiprep object.
 
-Note that we would advocate that you read in olink data as a list object first, as it will often have additional information that you may wish to inspect prior to creating the `Omiprep` object.
-
-
-```{r dat_names}
+```{r}
 names(dat)
 ```
 
 
-## Create Omiprep object 
+### Dimensions of the imported data
 
-Once imported, we pass the data to the Omiprep() function to build the `Omiprep` class object. 
-
-```{r omiprep_obj}
-mydata <- Omiprep(data      = dat$data, 
-                  features  = dat$features, 
-                  samples   = dat$samples)
+```{r}
+dim(dat$data)
 ```
 
 
-## Quick summary of the Omiprep object
+Olink exports are long (one row per sample and assay), and many columns
+describe either the assay, the sample, or one measurement. `read_olink()`
+checks how each column varies and reports where it put it:
 
-```{r summary_before_qc}
+* **features**: one row per assay (e.g. `UniProt`, `Block`, `AssayQC`, `Normalization`).
+* **samples**: one row per sample (e.g. `PlateID`, `WellID`), plus run-level
+  columns that are the same throughout.
+* **measurement_metadata**: values that differ for every sample and assay
+  (e.g. `Count`, `ExtNPX`), returned in the list but not stored in the `Omiprep`
+  object.
+
+It also:
+
+* keeps the matrix to real samples (`SampleType == "SAMPLE"`) and returns the
+  sample, negative and plate controls separately in `dat$controls`, naming
+  repeated controls by plate (e.g. `SC1_plate1`);
+* drops Olink's internal control assays from the matrix (keep them with
+  `keep_internal_controls = TRUE`);
+* summarises Olink's QC flags, e.g. `SampleQC_n_fail` per sample and
+  `AssayQC_n_warn` per assay.
+
+### The controls samples are exported to the list object
+
+```{r qc_flags}
+head(dat$controls[, 1:3])
+```
+
+### Olink does report QC flags for samples
+
+Here for example the sample QC can be found in the samples `SampleQC_n_fail`
+column: two samples failed Olink's sample QC in one block, so each has 19
+assays (that block's assays) with a failing QC call, and no NPX values for them.
+
+```{r}
+dat$samples[dat$samples$SampleQC_n_fail > 0, c("sample_id", "PlateID", "SampleQC_n_fail")]
+```
+
+### Olink does report QC flags for features
+
+Here for example the feature QC is hidden in the features Normalization column.
+
+```{r}
+table(dat$features$Normalization)
+```
+
+### NPX values 
+
+Normalized protein expression:
+
+The `NPX` values in this file are intensity normalized by Olink
+(`Normalization == "Intensity"`), so plate effects have already been removed and
+no further plate correction is needed. Two assays were "EXCLUDED" by Olink and
+have no values; omiprep's missingness filter removes them below.
+
+
+## Limit of detection (OPTIONAL)
+
+Values below an assay's LOD are still reported as numbers, so omiprep's
+missingness filters do not see them. *Olink recommends keeping below-LOD values*
+in downstream analyses, but excluding assays where a large share of samples is
+below LOD, with the cutoff chosen for each study
+([OlinkAnalyze LOD vignette](https://cran.r-project.org/web/packages/OlinkAnalyzeVignettes/vignettes/lod.html)).
+
+*omiprep therefore applies no LOD filter by default*; here is how to make that
+choice.
+
+`OlinkAnalyze::olink_lod()` works on the long data. With
+`lod_method = "NCLOD"` it estimates each assay's LOD from the study's negative
+controls, which needs at least 10 distinctly named negative controls (this file
+has 10, `NC01` to `NC10`). Studies with fewer can use Olink's published fixed
+LOD file with `lod_method = "FixedLOD"`.
+
+### Read in the NPX data, keeping it in long format, and calculate LOD
+
+```{r lod, message = FALSE}
+npx <- OlinkAnalyze::read_NPX(olink_file)
+# check_npx() warns about the two excluded assays and the repeated control names
+npx_lod <- suppressWarnings(OlinkAnalyze::olink_lod(npx, lod_method = "NCLOD"))
+```
+
+### Estimate the share of samples below LOD, per assay
+
+```{r}
+# share of samples below LOD, per assay
+s <- npx_lod[npx_lod$SampleType == "SAMPLE" & npx_lod$AssayType == "assay" & !is.na(npx_lod$NPX), ]
+below_lod <- tapply(s$NPX < s$LOD, s$OlinkID, mean)
+
+summary(below_lod)
+```
+
+#### A histogram of the share of samples below LOD, per assay
+
+```{r}
+hist(below_lod, breaks = 20, main = "Share of samples below LOD, per assay",
+     xlab = "Fraction below LOD")
+```
+
+Most assays are well detected, but some have most samples below LOD. There are
+two ways to act on this. Choose one; do not apply both to the same data.
+
+### Route 1: keep the values, exclude poorly detected assays
+
+This follows Olink's recommendation. Here we exclude assays with more than half
+of samples below LOD (an example cutoff, not a recommendation): drop them from
+the long table, then pass the table straight to `read_olink()`, which accepts a
+data frame as well as a file path and returns the same list as before. This is
+the route used in the QC section below.
+
+#### Identify assays to exclude
+
+```{r lod_keep}
+low_detect <- names(below_lod)[below_lod > 0.5]
+length(low_detect)   # assays excluded on LOD
+```
+
+#### Process the long table to keep only the assays above LOD, then build the Omiprep
+
+```{r}
+## A npx data frame with only the assays above LOD, then build the Omiprep object
+npx_keep <- npx_lod[!npx_lod$OlinkID %in% low_detect, ]
+
+## process the npx_keep long format data frame with read_olink() returning 
+## a list object
+dat_keep <- read_olink(npx_keep, return_Omiprep = FALSE, verbose = FALSE)
+names(dat_keep)
+dim(dat_keep$data)
+```
+
+The excluded assays are then simply absent from the data. To keep them in the
+object and have them listed as exclusions in the QC report instead, build the
+object from `dat` and pass the assays to keep to `quality_control()` with
+`feature_ids = setdiff(dat$features$feature_id, low_detect)`.
+
+### Route 2: set below-LOD values to NA
+
+Alternatively, treat values below LOD as missing. Set them to `NA` in the long
+table, then pass it to `read_olink()` as in Route 1.
+
+```{r lod_mask}
+## define a new long format object with the npx data
+npx_masked <- npx_lod
+
+## set NPX values below LOD to NA
+npx_masked$NPX[!is.na(npx_masked$LOD) & npx_masked$NPX < npx_masked$LOD] <- NA
+
+## process the npx_keep long format data frame with read_olink() returning 
+## a list object
+dat_lod <- read_olink(npx_masked, return_Omiprep = FALSE, verbose = FALSE)
+cat("list object names:\n")
+names(dat_lod)
+
+# share of missing values per assay, before and after masking
+cat("\nMissingness in original data:\n")
+summary(colMeans(is.na(dat$data)))
+cat("\nMissingness in masked data:\n")
+summary(colMeans(is.na(dat_lod$data)))
+```
+
+`dat_lod` can be passed to `Omiprep()` and `quality_control()` exactly as
+below. Note that omiprep's missingness thresholds then act as LOD thresholds:
+with `feature_missingness = 0.2`, any assay with more than 20% of samples below
+LOD is removed, and samples with many low values may exceed
+`sample_missingness`. Choose those thresholds with that in mind.
+
+
+
+## Create the Omiprep object and run QC
+
+Here we continue with the Route 1 data, `dat_keep`.
+
+```{r omiprep_obj}
+mydata <- Omiprep(data     = dat_keep$data,
+                  features = dat_keep$features,
+                  samples  = dat_keep$samples)
 summary(mydata)
 ```
 
 
-## QC Olink data
-
-Perform the QC steps using the `quality_control` function.
-
 ```{r qc}
 mydata <- mydata |>
-  quality_control(source_layer        = "input", 
-                  sample_missingness  = 0.2, 
-                  feature_missingness = 0.2, 
-                  total_sum_abundance_sd  = 5, 
-                  outlier_udist       = 5, 
-                  outlier_treatment   = "leave_be", 
-                  winsorize_quantile  = 1.0, 
-                  tree_cut_height     = 0.5, 
-                  pc_outlier_sd       = 5,
-                  feature_selection   = "max_var_exp",
-                  features_exclude_but_keep = NULL,
-                  cores               = 1
-                  )
-
+  quality_control(source_layer           = "input",
+                  sample_missingness     = 0.2,
+                  feature_missingness    = 0.2,
+                  total_sum_abundance_sd = 5,
+                  outlier_udist          = 5,
+                  outlier_treatment      = "leave_be",
+                  winsorize_quantile     = 1.0,
+                  tree_cut_height        = 0.5,
+                  pc_outlier_sd          = 5,
+                  feature_selection      = "max_var_exp",
+                  cores                  = 1)
 ```
 
-## Quick summary of the Omiprep object following QC
 
 ```{r summary_after_qc}
 summary(mydata)
 ```
+
+The exclusion summary shows the two assays Olink excluded (removed for
+missingness) and the outlier samples found by PCA. The assays removed for LOD
+are not listed, as they were dropped before the object was built.
