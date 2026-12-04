@@ -125,11 +125,15 @@ reason_note <- function(reason, kind = c("features", "samples")) {
       format_pct(sample_missingness),
       "."
     ),
-    "user_defined_sample_totalpeakarea" = paste0(
-      "Samples with a total-sum-abundance that is *>=",
-      format_value(total_sum_abundance_sd),
-      " SD from the mean."
-    ),
+    "user_defined_sample_totalpeakarea" = if (is.na(total_sum_abundance_sd)) {
+      "Total-sum-abundance filtering not applied."
+    } else {
+      paste0(
+        "Samples with a total-sum-abundance that is *>=",
+        format_value(total_sum_abundance_sd),
+        " SD from the mean."
+      )
+    },
     "user_defined_sample_pca_outlier" = paste0(
       "Samples that are *>=",
       format_value(pc_outlier_sd),

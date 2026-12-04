@@ -33,7 +33,7 @@ authors:
     email: laura.corbin@bristol.ac.uk
     affiliation: "University of Bristol"
     orcid: "https://orcid.org/0000-0002-4032-9500"
-version: 0.9.0
+version: 1.0.0
 date-released: "2026-06-26"
 license: MIT
 repository-code: "https://github.com/MRCIEU/omiprep"

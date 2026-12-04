@@ -43,6 +43,10 @@ xenos <- mydata@features[!is.na(mydata@features$SUPER_PATHWAY) &
 length(xenos)
 ```
 
+### Choosing filters for your data type
+
+To ensure the utility of omiprep across different types of data, a range of functions have been included to identify and remove problematic samples and/or features. Some of these are better suited to some data types than others. For example, total sum abundance (`total_sum_abundance_sd`) is informed by the 'total peak area' statistic commonly evaluated in mass spectrometry (MS) as an indicator of sample dilution errors, injection volume inconsistencies and instrument sensitivity drift. It is therefore less relevant to NMR-derived metabolomics (e.g. Nightingale), which returns absolute quantifications, and to affinity-based proteomics platforms (e.g. Olink, SomaLogic), which operate on different biochemical and mathematical principles. When processing these data types we recommend not filtering on this metric. For this reason `total_sum_abundance_sd` defaults to `NULL` (no filtering); the MS (Metabolon) example below sets it explicitly.
+
 ### Run the quality control pipeline
 
 ```{r example}
@@ -51,7 +55,7 @@ mydata <- mydata |>
   quality_control(source_layer              = "input", 
                   sample_missingness        = 0.2, 
                   feature_missingness       = 0.2, 
-                  total_sum_abundance_sd    = 5, 
+                  total_sum_abundance_sd    = 5,  ## MS data; default NULL (no TSA filtering)
                   outlier_udist             = 5, 
                   outlier_treatment         = "leave_be", 
                   winsorize_quantile        = 1.0, 

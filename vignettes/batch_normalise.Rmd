@@ -74,7 +74,7 @@ xenos <- mydata@features[!is.na(mydata@features$super_pathway) & mydata@features
 mydata <- mydata |> quality_control(source_layer               = "batch_normalised", 
                                     sample_missingness         = 0.2, 
                                     feature_missingness        = 0.2, 
-                                    total_sum_abundance_sd     = 5, 
+                                    total_sum_abundance_sd     = 5,  ## MS data; default NULL (no TSA filtering)
                                     outlier_udist              = 5, 
                                     outlier_treatment          = "leave_be", 
                                     winsorize_quantile         = 1.0, 

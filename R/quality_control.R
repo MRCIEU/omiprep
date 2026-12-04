@@ -15,7 +15,7 @@
 #' @param feature_missingness numeric 0-1, percentage of data missingness which should prompt exclusion of a feature
 #' @param feature_skewness_threshold numeric, optional skewness threshold to exclude features with skewed distributions. Set to `NULL` to disable.
 #' @param feature_skewness_direction character, direction of skewness to apply when `feature_skewness_threshold` is set. One of `"left"`, `"right"`, or `"both"`.
-#' @param total_sum_abundance_sd numeric, number of TSA SD after which a sample would be excluded
+#' @param total_sum_abundance_sd numeric or `NULL`, number of total sum abundance (TSA) SDs from the mean after which a sample is excluded. Default `NULL` (no TSA filtering). TSA is informed by the 'total peak area' statistic commonly used in mass spectrometry (MS) as an indicator of sample dilution errors, injection volume inconsistencies and instrument sensitivity drift, so this filter is recommended for MS-based data (e.g. Metabolon; a typical value is 5). It is not recommended for NMR-derived metabolomics (e.g. Nightingale), which returns absolute quantifications, or for affinity-based proteomics (e.g. Olink, SomaLogic), which operate on different biochemical and mathematical principles; leave it as `NULL` for these platforms.
 #' @param outlier_treatment character, how to handle outlier data values - options 'leave_be', 'turn_NA', or 'winsorize'
 #' @param winsorize_quantile numeric, must be between 0.5 and 1 inclusive. Defaulted to 1.0. Upper-tail quantile for two-sided symmetric winsorization. Right-tail outliers are clamped to this quantile and left-tail outliers to (1 - winsorize_quantile), with both estimated per feature from samples not flagged as outliers in that feature. Only relevant if 'outlier_treatment'='winsorize'.
 #' @param pc_outlier_sd numeric, number of PCA SD after which a sample would be excluded
@@ -35,7 +35,7 @@ quality_control <- new_generic("quality_control", c("omiprep"), function(omiprep
                                                                             feature_missingness = 0.2, 
                                                                             feature_skewness_threshold = NULL,
                                                                             feature_skewness_direction = "left",
-                                                                            total_sum_abundance_sd = 5,
+                                                                            total_sum_abundance_sd = NULL,
                                                                             outlier_udist = 5,
                                                                             outlier_treatment ="leave_be",
                                                                             winsorize_quantile = 1.0,
@@ -55,7 +55,7 @@ method(quality_control, Omiprep) <- function(omiprep,
                                                 feature_missingness = 0.2, 
                                                 feature_skewness_threshold = NULL,
                                                 feature_skewness_direction = "left",
-                                                total_sum_abundance_sd = 5,
+                                                total_sum_abundance_sd = NULL,
                                                 outlier_udist = 5,
                                                 outlier_treatment ="leave_be",
                                                 winsorize_quantile = 1.0,
