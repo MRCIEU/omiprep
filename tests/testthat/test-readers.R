@@ -186,6 +186,22 @@ test_that("read_olink parses the NPX example and splits samples vs controls", {
   expect_true(r$samples$qc_any_warning[r$samples$sample_id == "Sample_00001"])
 })
 
+test_that("read_olink parses the Explore HT example (olink_v2)", {
+  skip_if_not_installed("OlinkAnalyze")
+  fp <- ex_path("olink_v2_example.txt")
+  skip_if(fp == "", "example file not bundled")
+  r <- suppressMessages(read_olink(fp))
+
+  expect_reader_contract(r)
+  expect_identical(dim(r$data), c(100L, 150L))
+  expect_identical(nrow(r$controls), 50L)
+  expect_false(anyDuplicated(rownames(r$controls)) > 0)
+  expect_identical(sum(r$features$Normalization == "EXCLUDED"), 2L)
+  expect_identical(sum(r$samples$SampleQC_n_fail > 0), 2L)
+  expect_true(all(c("Count", "ExtNPX") %in% names(r$measurement_metadata)))
+  expect_builds_omiprep(r)
+})
+
 test_that("read_olink rejects an unsupported extension", {
   expect_error(read_olink("data.pdf"), "Olink|extension")
 })

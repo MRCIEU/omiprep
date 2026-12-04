@@ -3,7 +3,7 @@
 #' @description
 #'  This function reads and processes an Olink NPX file in long format. It supports `.csv`, `.xls`, `.xlsx`, `.txt`, `.zip`, and `.parquet` formats, using Olink's own OlinkAnalyze::read_NPX() function, and returns a omiprep object or a list of matrices and metadata frames for further analysis.
 #'
-#' @param filepath A string specifying the path to the Olink NPX file.
+#' @param filepath A string specifying the path to the Olink NPX file, or a data frame of Olink long-format data already in memory (e.g. from `OlinkAnalyze::read_NPX()`, `OlinkAnalyze::clean_npx()` or `OlinkAnalyze::olink_lod()`), which is then processed in the same way.
 #' @param return_Omiprep logical, if TRUE return a Omiprep object, if FALSE (default) return a list.
 #' @param value_col character, the column holding the values for the data matrix. Default `"NPX"`, Olink's final value, which is what most analyses should use. Explore exports also carry the intermediate steps: `"ExtNPX"` (extension-control normalized, not plate adjusted) and `"PCNormalizedNPX"` (plate-control normalized). The `Normalization` column (placed in `features`) records how `NPX` was derived: for `"Plate control"`, `NPX` equals `PCNormalizedNPX`; for `"Intensity"`, `NPX` has additionally been intensity normalized across plates, so it should not be batch-normalized by plate again (e.g. with \code{\link{batch_normalise}}). Assays with `Normalization == "EXCLUDED"` failed Olink's assay QC.
 #' @param keep_internal_controls logical, if FALSE (default) and the file has an `AssayType` column, only `AssayType == "assay"` rows are kept, dropping Olink's internal control assays (incubation, extension, amplification controls).
@@ -45,13 +45,18 @@
 read_olink <- function(filepath, return_Omiprep = FALSE, value_col = "NPX",
                        keep_internal_controls = FALSE, verbose = TRUE) {
 
-  # checks 1 ====
-  if (!grepl("(?i)\\.(csv|xls|xlsx|zip|txt|parquet)$", filepath)) {
-    stop(paste0("Expected a commercial Olink file with extension .csv, .xls, .xlsx, .txt, .zip, or .parquet"), call. = FALSE)
+  # read data (a file path, or Olink long data already in memory) ====
+  if (is.data.frame(filepath)) {
+    df <- as.data.frame(filepath, stringsAsFactors = FALSE)
+  } else {
+    if (!is.character(filepath) || length(filepath) != 1L) {
+      stop("`filepath` must be a single file path or a data frame of Olink long-format data.", call. = FALSE)
+    }
+    if (!grepl("(?i)\\.(csv|xls|xlsx|zip|txt|parquet)$", filepath)) {
+      stop(paste0("Expected a commercial Olink file with extension .csv, .xls, .xlsx, .txt, .zip, or .parquet"), call. = FALSE)
+    }
+    df <- as.data.frame(OlinkAnalyze::read_NPX(filepath), stringsAsFactors = FALSE)
   }
-
-  # read data ====
-  df <- as.data.frame(OlinkAnalyze::read_NPX(filepath), stringsAsFactors = FALSE)
   if (!"SampleID" %in% colnames(df)) {
     stop("Column 'SampleID' not found in the dataset. Either your data is not Olink or you have renamed your sample column for some reason. Suggest you use an alternative approach to reading in your data (see Vignette XXX).", call. = FALSE)
   }
