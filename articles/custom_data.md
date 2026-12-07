@@ -267,16 +267,16 @@ mydata <- quality_control(
   feature_missingness = 0.2,
   cores               = 2
 )
-#>                         step seconds  pct
-#>                   validation    0.00  0.0
-#>                summarise_raw    1.74 33.7
-#>                   copy_layer    0.00  0.0
-#>   extreme_sample_missingness    0.00  0.0
-#>  extreme_feature_missingness    0.00  0.0
-#>           sample_missingness    0.00  0.0
-#>                summarise_pca    1.63 31.6
-#>              summarise_final    1.57 30.4
-#>                        total    5.16 99.9
+#>                         step seconds   pct
+#>                   validation    0.00   0.0
+#>                summarise_raw    2.01  30.8
+#>                   copy_layer    0.00   0.0
+#>   extreme_sample_missingness    0.00   0.0
+#>  extreme_feature_missingness    0.00   0.0
+#>           sample_missingness    0.00   0.0
+#>                summarise_pca    2.27  34.8
+#>              summarise_final    2.06  31.6
+#>                        total    6.53 100.0
 ```
 
 ``` r

@@ -116,11 +116,11 @@ mydata <- mydata |>
 #> 
 #> ── Starting Omics QC Process ───────────────────────────────────────────────────
 #> ℹ Validating input parameters
-#> ✔ Validating input parameters [9ms]
+#> ✔ Validating input parameters [8ms]
 #> 
 #> ℹ Sample & Feature Summary Statistics for raw data
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
-#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [291ms]
+#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [365ms]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
 #> ✔ Copying input data to new 'qc' data layer [22ms]
@@ -153,18 +153,18 @@ mydata <- mydata |>
 #> ℹ Creating final QC dataset...
 #>                         step seconds  pct
 #>                   validation    0.00  0.0
-#>                summarise_raw    0.28 26.4
+#>                summarise_raw    0.35 26.9
 #>                   copy_layer    0.00  0.0
 #>   extreme_sample_missingness    0.00  0.0
 #>  extreme_feature_missingness    0.00  0.0
 #>           sample_missingness    0.00  0.0
-#>                summarise_pca    0.36 33.9
-#>              summarise_final    0.26 24.5
-#>                        total    1.06 99.9
-#> ✔ Creating final QC dataset... [287ms]
+#>                summarise_pca    0.45 34.5
+#>              summarise_final    0.33 25.3
+#>                        total    1.30 99.8
+#> ✔ Creating final QC dataset... [362ms]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [15ms]
+#> ✔ 'Omics QC Process Completed [14ms]
 ```
 
 ## Quick summary of the Omiprep object following QC

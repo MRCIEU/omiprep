@@ -27,7 +27,7 @@ dat <- read_olink(olink_file,
 #> * "quant": "NPX" was selected. Options were "NPX" or "PCNormalizedNPX".
 #> Please use `preferred_names` to select a different column name.
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmppwt4ne/duckdb
+#> ℹ /tmp/RtmpUvu7yM/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
@@ -361,17 +361,17 @@ mydata <- mydata |>
 #> 
 #> ── Starting Omics QC Process ───────────────────────────────────────────────────
 #> ℹ Validating input parameters
-#> ✔ Validating input parameters [8ms]
+#> ✔ Validating input parameters [7ms]
 #> 
 #> ℹ Sample & Feature Summary Statistics for raw data
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
-#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [689ms]
+#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [831ms]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
-#> ✔ Copying input data to new 'qc' data layer [29ms]
+#> ✔ Copying input data to new 'qc' data layer [30ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
-#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [22ms]
+#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [21ms]
 #> 
 #> ℹ Assessing for extreme feature missingness >=80% - excluding 0 feature(s)
 #> ✔ Assessing for extreme feature missingness >=80% - excluding 2 feature(s) [19m…
@@ -383,7 +383,7 @@ mydata <- mydata |>
 #> ✔ Assessing for feature missingness at specified level of >=20% - excluding 0 f…
 #> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [16ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [18ms]
 #> 
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
@@ -398,18 +398,18 @@ mydata <- mydata |>
 #> ℹ Creating final QC dataset...
 #>                         step seconds   pct
 #>                   validation    0.00   0.0
-#>                summarise_raw    0.68  29.4
+#>                summarise_raw    0.82  29.2
 #>                   copy_layer    0.00   0.0
 #>   extreme_sample_missingness    0.00   0.0
 #>  extreme_feature_missingness    0.00   0.0
 #>           sample_missingness    0.00   0.0
-#>                summarise_pca    0.79  34.1
-#>              summarise_final    0.65  28.1
-#>                        total    2.32 100.2
-#> ✔ Creating final QC dataset... [697ms]
+#>                summarise_pca    0.93  33.1
+#>              summarise_final    0.86  30.6
+#>                        total    2.81 100.0
+#> ✔ Creating final QC dataset... [904ms]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [20ms]
+#> ✔ 'Omics QC Process Completed [18ms]
 ```
 
 ``` r
