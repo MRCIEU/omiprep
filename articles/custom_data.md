@@ -269,14 +269,14 @@ mydata <- quality_control(
 )
 #>                         step seconds  pct
 #>                   validation    0.00  0.0
-#>                summarise_raw    1.74 31.2
+#>                summarise_raw    1.24 34.8
 #>                   copy_layer    0.00  0.0
 #>   extreme_sample_missingness    0.00  0.0
 #>  extreme_feature_missingness    0.00  0.0
 #>           sample_missingness    0.00  0.0
-#>                summarise_pca    1.88 33.7
-#>              summarise_final    1.78 31.9
-#>                        total    5.57 99.9
+#>                summarise_pca    1.13 31.7
+#>              summarise_final    1.04 29.2
+#>                        total    3.56 99.9
 ```
 
 ``` r
