@@ -1,5 +1,6 @@
 test_that("socket and forked back-ends give identical independent features", {
   skip_on_cran()
+  # on Windows "fork" falls back to sockets, so this compares socket with socket and 1 core
   set.seed(1)
   m <- matrix(rnorm(200 * 40), 200, dimnames = list(NULL, paste0("F", 1:40)))
   m[, 21:40] <- m[, 1:20] + rnorm(200 * 20, sd = 0.3)       # correlated pairs

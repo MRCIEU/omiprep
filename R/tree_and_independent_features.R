@@ -2,7 +2,8 @@
 ## Forked workers (mclapply) on macOS/Linux; a socket cluster (parLapply) on Windows,
 ## where forking is unavailable. quality_control() starts one socket cluster for the
 ## whole run and stores it here, so workers start once rather than on every call.
-## options(omiprep.parallel_backend = "socket") forces the socket path on any OS (testing).
+## options(omiprep.parallel_backend = "socket") forces the socket path on any OS (testing);
+## "fork" is ignored on Windows.
 .omiprep_env <- new.env(parent = emptyenv())
 
 .resolve_cores <- function(cores) {
@@ -22,7 +23,8 @@
 
 .use_socket <- function(cores) {
   backend <- getOption("omiprep.parallel_backend", "auto")
-  cores > 1 && (identical(backend, "socket") || (identical(backend, "auto") && .Platform$OS.type == "windows"))
+  # forking is unavailable on Windows, so it always uses sockets whatever the option says
+  cores > 1 && (.Platform$OS.type == "windows" || identical(backend, "socket"))
 }
 
 # start the shared socket cluster; TRUE if this call started it (so the caller stops it)
