@@ -46,6 +46,7 @@ Suggests:
     tinytex,
     remotes,
     testthat (>= 3.0.0),
+    tibble,
     withr
 Remotes:
 URL: https://mrcieu.github.io/omiprep/
