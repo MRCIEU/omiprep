@@ -90,11 +90,12 @@ file.copy(file.path(getwd(), report_html),
 ```{r, echo=FALSE, results="asis"}
 cat(paste0('
 <div id="iframe-container" style="width: 100%;">
-  <iframe id="myIframe" src="https://mrcieu.github.io/omiprep/articles/', report_html, '"
-          width="100%" style="border: none;"></iframe>
+  <iframe id="myIframe" width="100%" style="border: none;"></iframe>
 </div>
 
 <script>
+  // src set here rather than in the tag, so pandoc does not download and embed the report in the vignette
+  document.getElementById("myIframe").src = "https://mrcieu.github.io/omiprep/articles/', report_html, '";
   function resizeIframe() {
     var iframe = document.getElementById("myIframe");
     if (iframe) {

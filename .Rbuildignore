@@ -20,3 +20,8 @@ submission
 ^CITATION\.cff$
 ^\.zenodo\.json$
 
+^vignettes/.*_omiprep_qc_report\.html$
+^inst/extdata/comets_v1_example\.xlsx$
+^man/figures/omiprep_cheatsheet\.(html|pdf)$
+^man/figures/omiprep_logo\.pptx$
+^man/figures/metaboprep_workflow\.png$
