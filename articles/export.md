@@ -40,16 +40,16 @@ mydata         <- suppressWarnings( quality_control(mydata, cores = 1) )
 #> 
 #> ℹ Sample & Feature Summary Statistics for raw data
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
-#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [1.2s]
+#> ℹ Sample & Feature Summary Statistics for raw data✔ Sample & Feature Summary Statistics for raw data [1.4s]
 #> 
 #> ℹ Copying input data to new 'qc' data layer
-#> ✔ Copying input data to new 'qc' data layer [19ms]
+#> ✔ Copying input data to new 'qc' data layer [22ms]
 #> 
 #> ℹ Assessing for extreme sample missingness >=80% - excluding 0 sample(s)
-#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [15ms]
+#> ✔ Assessing for extreme sample missingness >=80% - excluding 0 sample(s) [17ms]
 #> 
 #> ℹ Assessing for extreme feature missingness >=80% - excluding 0 feature(s)
-#> ✔ Assessing for extreme feature missingness >=80% - excluding 5 feature(s) [15m…
+#> ✔ Assessing for extreme feature missingness >=80% - excluding 5 feature(s) [17m…
 #> 
 #> ℹ Assessing for sample missingness at specified level of >=20% - excluding 0 sa…
 #> ✔ Assessing for sample missingness at specified level of >=20% - excluding 1 sa…
@@ -58,11 +58,12 @@ mydata         <- suppressWarnings( quality_control(mydata, cores = 1) )
 #> ✔ Assessing for feature missingness at specified level of >=20% - excluding 46 …
 #> 
 #> ℹ Running sample data PCA outlier analysis at +/- 5 Sdev
-#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [11ms]
+#> ✔ Running sample data PCA outlier analysis at +/- 5 Sdev [15ms]
 #> 
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> ℹ Number of informative PCs (Scree acceleration factor): 2
-#> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…! The stated max PCs [max_num_pcs=10] to use in PCA outlier assessment is greater than the number of available informative PCs [2]
+#> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
+#> ! The stated max PCs [max_num_pcs=10] to use in PCA outlier assessment is greater than the number of available informative PCs [2]
 #> ℹ Sample PCA outlier analysis - re-identify feature independence and PC outlier…✔ Sample PCA outlier analysis - re-identify feature independence and PC outlier…
 #> 
 #> ℹ Creating final QC dataset...
@@ -71,20 +72,20 @@ mydata         <- suppressWarnings( quality_control(mydata, cores = 1) )
 #> ℹ Creating final QC dataset...── Step timings ──
 #> ℹ Creating final QC dataset...
 #> ℹ Creating final QC dataset...
-#>                         step seconds  pct
-#>                   validation    0.00  0.0
-#>                summarise_raw    1.21 35.7
-#>                   copy_layer    0.00  0.0
-#>   extreme_sample_missingness    0.00  0.0
-#>  extreme_feature_missingness    0.00  0.0
-#>           sample_missingness    0.00  0.0
-#>                summarise_pca    1.17 34.5
-#>              summarise_final    0.88 25.9
-#>                        total    3.39 99.9
-#> ✔ Creating final QC dataset... [905ms]
+#>                         step seconds   pct
+#>                   validation    0.00   0.0
+#>                summarise_raw    1.40  31.8
+#>                   copy_layer    0.00   0.0
+#>   extreme_sample_missingness    0.00   0.0
+#>  extreme_feature_missingness    0.00   0.0
+#>           sample_missingness    0.00   0.0
+#>                summarise_pca    1.59  36.1
+#>              summarise_final    1.26  28.6
+#>                        total    4.41 100.1
+#> ✔ Creating final QC dataset... [1.3s]
 #> 
 #> ℹ 'Omics QC Process Completed
-#> ✔ 'Omics QC Process Completed [16ms]
+#> ✔ 'Omics QC Process Completed [21ms]
 ```
 
 ## Export Omiprep
@@ -101,7 +102,7 @@ output_dir <- file.path(tempdir(), "output")
 # run export
 export(mydata, directory = output_dir, format = "omiprep")
 #> Exporting in omiprep format to: 
-#>      /tmp/Rtmp4h6cUs/output
+#>      /tmp/Rtmprx7sVw/output
 
 # view output directory files
 files <- list.files(output_dir, full.names = TRUE, recursive = TRUE)
@@ -109,20 +110,20 @@ unname(sapply(files, function(path) {
   parts <- strsplit(path, .Platform$file.sep)[[1]]
   paste(tail(parts, 4), collapse = .Platform$file.sep)
 }))
-#>  [1] "output/omiprep_export_2026_12_07/input/config.yml"         
-#>  [2] "output/omiprep_export_2026_12_07/input/data.tsv"           
-#>  [3] "output/omiprep_export_2026_12_07/input/feature_summary.tsv"
-#>  [4] "output/omiprep_export_2026_12_07/input/features.tsv"       
-#>  [5] "output/omiprep_export_2026_12_07/input/sample_summary.tsv" 
-#>  [6] "output/omiprep_export_2026_12_07/input/samples.tsv"        
-#>  [7] "output/omiprep_export_2026_12_07/qc/config.yml"            
-#>  [8] "output/omiprep_export_2026_12_07/qc/data.tsv"              
-#>  [9] "output/omiprep_export_2026_12_07/qc/feature_summary.tsv"   
-#> [10] "output/omiprep_export_2026_12_07/qc/feature_tree.RDS"      
-#> [11] "output/omiprep_export_2026_12_07/qc/features.tsv"          
-#> [12] "output/omiprep_export_2026_12_07/qc/sample_summary.tsv"    
-#> [13] "output/omiprep_export_2026_12_07/qc/samples.tsv"           
-#> [14] "output/omiprep_export_2026_12_07/qc/var_exp.tsv"
+#>  [1] "output/omiprep_export_2026_12_09/input/config.yml"         
+#>  [2] "output/omiprep_export_2026_12_09/input/data.tsv"           
+#>  [3] "output/omiprep_export_2026_12_09/input/feature_summary.tsv"
+#>  [4] "output/omiprep_export_2026_12_09/input/features.tsv"       
+#>  [5] "output/omiprep_export_2026_12_09/input/sample_summary.tsv" 
+#>  [6] "output/omiprep_export_2026_12_09/input/samples.tsv"        
+#>  [7] "output/omiprep_export_2026_12_09/qc/config.yml"            
+#>  [8] "output/omiprep_export_2026_12_09/qc/data.tsv"              
+#>  [9] "output/omiprep_export_2026_12_09/qc/feature_summary.tsv"   
+#> [10] "output/omiprep_export_2026_12_09/qc/feature_tree.RDS"      
+#> [11] "output/omiprep_export_2026_12_09/qc/features.tsv"          
+#> [12] "output/omiprep_export_2026_12_09/qc/sample_summary.tsv"    
+#> [13] "output/omiprep_export_2026_12_09/qc/samples.tsv"           
+#> [14] "output/omiprep_export_2026_12_09/qc/var_exp.tsv"
 ```
 
 ## Export to Comets format
@@ -136,7 +137,7 @@ output_dir <- file.path(tempdir(), "output")
 
 # run export
 export(mydata, directory = output_dir, format = "comets")
-#> Exporting data layer `qc` in comets format to /tmp/Rtmp4h6cUs/output/omiprep_comets_export_2026_12_07.xlsx
+#> Exporting data layer `qc` in comets format to /tmp/Rtmprx7sVw/output/omiprep_comets_export_2026_12_09.xlsx
 #> Export complete.
 
 # view output directory files
@@ -146,7 +147,7 @@ unname(sapply(files[w], function(path) {
   parts <- strsplit(path, .Platform$file.sep)[[1]]
   paste(tail(parts, 2), collapse = .Platform$file.sep)
 }))
-#> [1] "output/omiprep_comets_export_2026_12_07.xlsx"
+#> [1] "output/omiprep_comets_export_2026_12_09.xlsx"
 ```
 
 ## Export to Metaboanalyst format
@@ -162,8 +163,8 @@ output_dir <- file.path(tempdir(), "output")
 
 # run export
 export(mydata, directory = output_dir, format = "metaboanalyst")
-#> Exporting in export_metaboanalyst format to /tmp/Rtmp4h6cUs/output
-#> Exporting data layer `qc` in metaboanalyst format to /tmp/Rtmp4h6cUs/output/omiprep_metaboanalyst_export_2026_12_07.csv
+#> Exporting in export_metaboanalyst format to /tmp/Rtmprx7sVw/output
+#> Exporting data layer `qc` in metaboanalyst format to /tmp/Rtmprx7sVw/output/omiprep_metaboanalyst_export_2026_12_09.csv
 
 # view output directory files
 files <- list.files(output_dir, full.names = TRUE, recursive = TRUE)
@@ -172,5 +173,5 @@ unname(sapply(files[w], function(path) {
   parts <- strsplit(path, .Platform$file.sep)[[1]]
   paste(tail(parts, 2), collapse = .Platform$file.sep)
 }))
-#> [1] "output/omiprep_metaboanalyst_export_2026_12_07.csv"
+#> [1] "output/omiprep_metaboanalyst_export_2026_12_09.csv"
 ```
