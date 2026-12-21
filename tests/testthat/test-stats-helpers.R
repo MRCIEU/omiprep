@@ -188,6 +188,22 @@ test_that("multivariate_anova returns a ggplot table figure", {
   expect_s3_class(multivariate_anova(dep = dep, indep_df = df), "ggplot")
 })
 
+test_that("multivariate_anova returns a tidy data.frame when output = 'data.frame'", {
+  set.seed(21)
+  n   <- 80
+  df  <- data.frame(age_years = rnorm(n, 45, 8), bmi = rnorm(n, 25, 4))
+  dep <- 0.3 * df$age_years - 0.2 * df$bmi + rnorm(n)
+  res <- multivariate_anova(dep = dep, indep_df = df, output = "data.frame")
+
+  expect_s3_class(res, "data.frame")
+  expect_identical(names(res), c("batch.variable", "etasq.var.exp", "pvalue"))
+  expect_identical(res$batch.variable, c("age.years", "bmi", "residuals"))
+  expect_type(res$etasq.var.exp, "double")
+  expect_identical(res$pvalue[nrow(res)], "NA")
+  expect_equal(sum(res$etasq.var.exp), 100, tolerance = 0.05)
+  expect_error(multivariate_anova(dep = dep, indep_df = df, output = "invalid"))
+})
+
 # ---- remove_perfect_correlation (internal) ----------------------------------
 # Regression: cor() of perfectly collinear data returns one ULP below 1, so the
 # previous exact `== 1` test never fired. The tolerance (tol = 0.001) treats
