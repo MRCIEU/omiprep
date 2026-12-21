@@ -4,15 +4,17 @@
 \alias{multivariate_anova}
 \title{multivariate analysis}
 \usage{
-multivariate_anova(dep, indep_df)
+multivariate_anova(dep, indep_df, output = c("plot", "data.frame"))
 }
 \arguments{
 \item{dep}{a vector of the dependent variable}
 
 \item{indep_df}{a data frame of the independent variable}
+
+\item{output}{character, type of output to return: \code{"plot"} (default) returns a \code{ggplot2} table figure created with \code{\link[ggpubr:ggtexttable]{ggpubr::ggtexttable()}}, or \code{"data.frame"} returns the underlying summary table.}
 }
 \value{
-ggplot2 table figure of
+A \code{ggplot2} table figure when \code{output = "plot"}, or a \code{data.frame} with columns \code{batch.variable}, \code{etasq.var.exp}, and \code{pvalue} when \code{output = "data.frame"}.
 }
 \description{
 This function performs a multivariate analysis over a dependent|response and numerous independent|explanatory variable
@@ -31,6 +33,7 @@ ex_data <- Z \%*\% L
 ex_data <- sweep(ex_data, 2, mu, "+")
 colnames(ex_data) = c("outcome","age","bmi")
 multivariate_anova(dep = ex_data[,1], indep_df = ex_data[, 2:3])
+multivariate_anova(dep = ex_data[,1], indep_df = ex_data[, 2:3], output = "data.frame")
 
 }
 \keyword{ANOVA}

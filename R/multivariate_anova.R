@@ -4,6 +4,7 @@
 #'
 #' @param dep a vector of the dependent variable
 #' @param indep_df a data frame of the independent variable
+#' @param output character, type of output to return: `"plot"` (default) returns a `ggplot2` table figure created with [ggpubr::ggtexttable()], or `"data.frame"` returns the underlying summary table.
 #'
 #' @keywords omics multivariate ANOVA
 #'
@@ -11,7 +12,7 @@
 #' @importFrom car Anova
 #' @importFrom ggpubr ggtexttable ttheme
 #'
-#' @return ggplot2 table figure of
+#' @return A `ggplot2` table figure when `output = "plot"`, or a `data.frame` with columns `batch.variable`, `etasq.var.exp`, and `pvalue` when `output = "data.frame"`.
 #'
 #' @export
 #'
@@ -29,10 +30,10 @@
 #' ex_data <- sweep(ex_data, 2, mu, "+")
 #' colnames(ex_data) = c("outcome","age","bmi")
 #' multivariate_anova(dep = ex_data[,1], indep_df = ex_data[, 2:3])
+#' multivariate_anova(dep = ex_data[,1], indep_df = ex_data[, 2:3], output = "data.frame")
 #'
-multivariate_anova = function(dep, indep_df){
-  ## define local variable
-  batch.variable <- NULL
+multivariate_anova = function(dep, indep_df, output = c("plot", "data.frame")){
+  output <- match.arg(output)
 
   ## remove co-linear predictors (i.e. those >= 0.999 or 1-tol)
   indep_df_clean <- remove_perfect_correlation(indep_df, tol = 0.001)
@@ -41,20 +42,23 @@ multivariate_anova = function(dep, indep_df){
   ## fit the model
   fit = lm(dep ~ . , data = wdat)
 
-  ## Type I ANOVA
+  ## Type II ANOVA
   a = car::Anova(fit, type = "II")
   eta = round( a[ ,1] / sum(a[,1], na.rm = TRUE), digits = 4 )*100
-  names(eta) = paste0( rownames(a) ,"_eta")
-  pval = c( formatC( a[-nrow(a), 4], format = "e", digits = 4) , "NA")
-  names(pval) = paste0( rownames(a) ,"_pval")
+  pval = c( trimws(formatC( a[-nrow(a), 4], format = "e", digits = 4)), "NA")
 
-  ## Make an reporting table
-  outmat   <- matrix(c(eta, pval), ncol = 2, byrow = FALSE, dimnames = list( c(rownames(a)), c("etasq.var.exp","pvalue")))
-  outtable <- as.data.frame(outmat)
-  outtable$batch.variable <- rownames(a)
-  outtable <- outtable[, c("batch.variable", setdiff(names(outtable), "batch.variable"))] 
-  outtable[,1] <- tolower( unlist( outtable[,1]) )
-  outtable[,1] <- gsub("_",".", unlist(outtable[,1]) )
+  ## Make a reporting table
+  outtable <- data.frame(
+    batch.variable = gsub("_", ".", tolower(rownames(a))),
+    etasq.var.exp  = as.numeric(eta),
+    pvalue         = as.character(pval),
+    row.names      = NULL,
+    stringsAsFactors = FALSE
+  )
+
+  if (output == "data.frame") {
+    return(outtable)
+  }
 
   ## make the table a ggplot like figure
   outtable <- ggpubr::ggtexttable(outtable, rows = NULL,

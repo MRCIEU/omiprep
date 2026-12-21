@@ -709,9 +709,26 @@ TypeII ANOVA: the eta-squared (eta-sq) estimates are an estimation of the percen
 if (length(batch_variables) > 0 && any(qc_samples[["missingness"]] > 0, na.rm = TRUE)) {
   ## run multivariate ANOVA
   multivariate_anova(
-    dep = qc_samples[["missingness"]],
-    indep_df = as.data.frame(lapply(qc_samples[batch_variables], as.factor))
-  )
+    dep      = qc_samples[["missingness"]],
+    indep_df = as.data.frame(lapply(qc_samples[batch_variables], as.factor)),
+    output   = "data.frame"
+  ) |>
+    knitr::kable(
+      col.names = c("Batch variable", "Eta-squared (% variance explained)", "P-value"),
+      caption   = "Multivariate ANOVA: Sample Missingness by Batch Variables",
+      digits    = 2,
+      align     = c("l", "r", "r"),
+      row.names = FALSE
+    ) |>
+    kableExtra::kable_classic(
+      lightable_options = "hover",
+      html_font         = report_font,
+      latex_options     = c("hold_position")
+    ) |>
+    kableExtra::column_spec(
+      column = 1,
+      width  = "25em"
+    )
 } else if (length(batch_variables) == 0) {
   paste0(" -- No sample level batch variables were provided or all were invariable -- ")
 } else {
@@ -788,7 +805,24 @@ TypeII ANOVA: the eta-squared (eta-sq) estimates are an estimation on the percen
 ```{r sample_tsa_multivatiave_anova2}
 if( length(batch_variables)>0 ) {
   multivariate_anova(dep      = qc_samples[["tsa_complete_features"]],
-                     indep_df = as.data.frame(lapply(qc_samples[batch_variables], as.factor)))
+                     indep_df = as.data.frame(lapply(qc_samples[batch_variables], as.factor)),
+                     output   = "data.frame") |>
+    knitr::kable(
+      col.names = c("Batch variable", "Eta-squared (% variance explained)", "P-value"),
+      caption   = "Multivariate ANOVA: Total Abundance by Batch Variables",
+      digits    = 2,
+      align     = c("l", "r", "r"),
+      row.names = FALSE
+    ) |>
+    kableExtra::kable_classic(
+      lightable_options = "hover",
+      html_font         = report_font,
+      latex_options     = c("hold_position")
+    ) |>
+    kableExtra::column_spec(
+      column = 1,
+      width  = "25em"
+    )
 }else {
   paste0(" -- No sample level batch variables were provided or all were invariable -- ")
 }
